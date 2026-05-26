@@ -33,3 +33,8 @@
 - Knockout draw → 400 instead of silent home-team win (consider validation)
 - Refresh token endpoint (currently issued but unused)
 - Set cookies secure=True for HTTPS production
+
+## Changelog
+- 2026-05-26: Removed "Made with Emergent" badge from public/index.html (preview only — re-deploy required for prod)
+- 2026-05-26: Verified real WC2026 schedule seed → 72 group fixtures, 12 groups, 48 teams, WIB-correct kickoff times (opening 12 Jun 02:00 WIB)
+
