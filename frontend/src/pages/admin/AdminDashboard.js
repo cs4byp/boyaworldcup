@@ -181,11 +181,11 @@ export const AdminDashboard = () => {
         <ul className="space-y-3 text-sm sm:text-base text-[#A0A0AB]">
           <li className="flex space-x-3">
             <span className="text-[#39FF14] font-bold flex-shrink-0">1.</span>
-            <span>Klik <span className="font-bold text-white">Pertandingan</span> di sidebar untuk menambah, edit, atau hapus jadwal</span>
+            <span>Klik <span className="font-bold text-white">Seed Data</span> untuk isi otomatis 72 pertandingan grup FIFA WC 2026 (12 grup A-L × 48 tim)</span>
           </li>
           <li className="flex space-x-3">
             <span className="text-[#39FF14] font-bold flex-shrink-0">2.</span>
-            <span>Pilih jenis: <span className="font-bold text-white">Grup A-H</span> atau <span className="font-bold text-white">16 Besar, Perempat/Semi/Final</span></span>
+            <span>Klik <span className="font-bold text-white">Pertandingan</span> untuk tambah/edit/hapus jadwal. Jenis: <span className="font-bold text-white">Grup A-L</span> atau <span className="font-bold text-white">32 Besar, 16 Besar, Perempat/Semi/Final</span></span>
           </li>
           <li className="flex space-x-3">
             <span className="text-[#39FF14] font-bold flex-shrink-0">3.</span>
@@ -193,7 +193,11 @@ export const AdminDashboard = () => {
           </li>
           <li className="flex space-x-3">
             <span className="text-[#39FF14] font-bold flex-shrink-0">4.</span>
-            <span>Setelah skor diisi: pindah ke <span className="font-bold text-white">Results</span>, klasemen/knockout ter-update otomatis</span>
+            <span>Setelah skor diisi: pindah ke <span className="font-bold text-white">Results</span>, klasemen ter-update otomatis, dan match knockout auto-muncul di bracket</span>
+          </li>
+          <li className="flex space-x-3">
+            <span className="text-[#39FF14] font-bold flex-shrink-0">5.</span>
+            <span>Setelah semua fase grup selesai, klik <span className="font-bold text-white">Generate R32</span> untuk buat otomatis Round of 32 dari top 2 setiap grup + 8 peringkat 3 terbaik</span>
           </li>
         </ul>
       </div>
