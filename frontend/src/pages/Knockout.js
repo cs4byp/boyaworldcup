@@ -6,6 +6,8 @@ import { Target } from 'lucide-react';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const ROUND_ORDER = ['16 Besar', 'Perempat Final', 'Semi Final', 'Perebutan Juara 3', 'Final'];
+
 export const Knockout = () => {
   const [knockout, setKnockout] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,13 +28,8 @@ export const Knockout = () => {
   };
 
   const groupByRound = (matches) => {
-    const rounds = {
-      'Round of 16': [],
-      'Quarter Final': [],
-      'Semi Final': [],
-      '3rd Place': [],
-      'Final': []
-    };
+    const rounds = {};
+    ROUND_ORDER.forEach(r => { rounds[r] = []; });
     matches.forEach((match) => {
       if (rounds[match.round]) {
         rounds[match.round].push(match);
@@ -44,10 +41,10 @@ export const Knockout = () => {
   const groupedMatches = groupByRound(knockout);
 
   const MatchCard = ({ match }) => (
-    <div data-testid={`knockout-match-${match.id}`} className="bg-[#12121A] border border-white/10 rounded-sm p-4 mb-4 min-w-[220px]">
+    <div data-testid={`knockout-match-${match.id}`} className="bg-[#12121A] border border-white/10 rounded-sm p-4 mb-4 min-w-[240px] hover:border-[#39FF14]/30 transition-colors">
       <div className="space-y-2">
         <div className={`flex items-center justify-between p-2 rounded-sm ${
-          match.home_score !== null && match.home_score > match.away_score ? 'bg-[#1C1C26]' : ''
+          match.home_score !== null && match.home_score > match.away_score ? 'bg-[#1C1C26] border-l-2 border-[#39FF14]' : ''
         }`}>
           <span className="text-sm font-bold text-white uppercase">{match.home_team}</span>
           <span className="text-lg font-[900] text-[#39FF14] ml-3">
@@ -55,7 +52,7 @@ export const Knockout = () => {
           </span>
         </div>
         <div className={`flex items-center justify-between p-2 rounded-sm ${
-          match.away_score !== null && match.away_score > match.home_score ? 'bg-[#1C1C26]' : ''
+          match.away_score !== null && match.away_score > match.home_score ? 'bg-[#1C1C26] border-l-2 border-[#39FF14]' : ''
         }`}>
           <span className="text-sm font-bold text-white uppercase">{match.away_team}</span>
           <span className="text-lg font-[900] text-[#39FF14] ml-3">
@@ -63,13 +60,13 @@ export const Knockout = () => {
           </span>
         </div>
       </div>
-      {match.status === 'finished' && (
-        <div className="mt-2 text-center">
-          <span className="bg-white/10 text-[#A0A0AB] text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-wider">
-            Selesai
-          </span>
-        </div>
-      )}
+      <div className="mt-3 text-center">
+        <span className={`text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-wider ${
+          match.status === 'finished' ? 'bg-white/10 text-[#A0A0AB]' : 'bg-[#39FF14]/10 text-[#39FF14]'
+        }`}>
+          {match.status === 'finished' ? 'Selesai' : 'Akan Datang'}
+        </span>
+      </div>
     </div>
   );
 
@@ -89,20 +86,23 @@ export const Knockout = () => {
             <div className="text-[#39FF14] text-lg font-bold uppercase">Loading...</div>
           </div>
         ) : knockout.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-[#A0A0AB] text-lg">Belum ada data knockout</p>
+          <div className="text-center py-12 bg-[#12121A] border border-white/10 rounded-sm">
+            <p className="text-[#A0A0AB] text-lg">Belum ada pertandingan knockout</p>
           </div>
         ) : (
           <div className="overflow-x-auto pb-4">
             <div className="flex space-x-8 min-w-max">
-              {Object.entries(groupedMatches).map(([round, matches]) => (
-                matches.length > 0 && (
+              {ROUND_ORDER.map((round) => (
+                groupedMatches[round] && groupedMatches[round].length > 0 && (
                   <div key={round} data-testid={`knockout-round-${round.toLowerCase().replace(/\s+/g, '-')}`} className="flex-shrink-0">
-                    <h3 className="text-xl font-bold uppercase text-white font-['Barlow_Condensed'] mb-4 text-center">
-                      {round}
-                    </h3>
+                    <div className="mb-4 text-center">
+                      <h3 className="text-xl font-bold uppercase text-white font-['Barlow_Condensed']">
+                        {round}
+                      </h3>
+                      <div className="h-1 w-12 bg-[#39FF14] mx-auto mt-2"></div>
+                    </div>
                     <div className="space-y-4">
-                      {matches.map((match) => (
+                      {groupedMatches[round].map((match) => (
                         <MatchCard key={match.id} match={match} />
                       ))}
                     </div>

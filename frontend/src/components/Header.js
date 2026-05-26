@@ -14,11 +14,8 @@ export const Header = () => {
     <header className="backdrop-blur-xl bg-[#0A0A0A]/80 border-b border-white/10 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between py-4">
-          <Link to="/" className="flex items-center space-x-3" data-testid="logo-link">
-            <img src="/pokerboya-logo.png" alt="PokerBoya" className="h-12 sm:h-14 w-auto" />
-            <h1 className="text-2xl sm:text-3xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed']">
-              POKERBOYA
-            </h1>
+          <Link to="/" className="flex items-center" data-testid="logo-link">
+            <img src="/pokerboya-logo.png" alt="PokerBoya" className="h-14 sm:h-16 w-auto" />
           </Link>
         </div>
         <nav className="flex space-x-8 border-b border-white/10 w-full overflow-x-auto hide-scrollbar pb-0">

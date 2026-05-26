@@ -43,11 +43,19 @@ export const Home = () => {
       <Header />
       <div className="hero-section">
         <div className="hero-overlay">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-            <h1 className="text-5xl sm:text-6xl font-[900] uppercase tracking-tighter leading-none text-white font-['Barlow_Condensed'] mb-4">
-              POKERBOYA WORLD CUP 2026
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+            <div className="inline-block mb-3 px-3 py-1 border border-[#39FF14]/50 rounded-sm bg-[#39FF14]/10">
+              <span className="text-[#39FF14] text-xs uppercase tracking-[0.3em] font-bold">FIFA Tournament</span>
+            </div>
+            <h1 className="font-hero text-5xl sm:text-7xl lg:text-8xl leading-none mb-6 hero-title-glow">
+              <span className="text-white">Poker</span><span className="text-[#39FF14]">BOYA</span>
+              <br />
+              <span className="text-white">WORLD CUP </span>
+              <span className="hero-title-gradient">2026</span>
             </h1>
-            <p className="text-lg text-[#A0A0AB] max-w-2xl">Track jadwal, hasil, dan klasemen Piala Dunia 2026</p>
+            <p className="text-lg text-[#A0A0AB] max-w-2xl font-['DM_Sans']">
+              Pantau jadwal, hasil pertandingan, klasemen grup, dan fase knockout Piala Dunia 2026
+            </p>
           </div>
         </div>
       </div>
@@ -62,7 +70,7 @@ export const Home = () => {
             <div className="text-[#39FF14] text-lg font-bold uppercase">Loading...</div>
           </div>
         ) : fixtures.length === 0 ? (
-          <div className="text-center py-12">
+          <div className="text-center py-12 bg-[#12121A] border border-white/10 rounded-sm">
             <p className="text-[#A0A0AB] text-lg">Belum ada jadwal pertandingan</p>
           </div>
         ) : (
@@ -71,18 +79,22 @@ export const Home = () => {
               <div key={date}>
                 <div className="flex items-center space-x-2 mb-4">
                   <Calendar className="w-5 h-5 text-[#39FF14]" />
-                  <h3 className="text-xl font-bold text-white uppercase">{new Date(date).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</h3>
+                  <h3 className="text-xl font-bold text-white uppercase">
+                    {new Date(date).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                  </h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {groupedFixtures[date].map((fixture) => (
                     <div
                       key={fixture.id}
                       data-testid={`fixture-card-${fixture.id}`}
-                      className="match-card bg-[#12121A] border border-white/10 rounded-sm p-6 hover:border-white/20"
+                      className="match-card bg-[#12121A] border border-white/10 rounded-sm p-6 hover:border-[#39FF14]/30"
                     >
                       <div className="flex items-center justify-between mb-4">
-                        <span className="text-xs uppercase tracking-wider text-[#A0A0AB] font-bold">{fixture.stage}</span>
-                        <span className="text-sm font-bold text-[#39FF14]">{fixture.time}</span>
+                        <span className="text-xs uppercase tracking-wider text-[#39FF14] font-bold bg-[#39FF14]/10 px-2 py-1 rounded-sm">
+                          {fixture.match_type}
+                        </span>
+                        <span className="text-sm font-bold text-white">{fixture.time}</span>
                       </div>
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex-1 text-center">
@@ -93,11 +105,8 @@ export const Home = () => {
                           <div className="text-lg font-bold text-white uppercase">{fixture.away_team}</div>
                         </div>
                       </div>
-                      {fixture.group && (
-                        <div className="text-xs uppercase tracking-wider text-[#A0A0AB] mb-2">Grup {fixture.group}</div>
-                      )}
                       {fixture.stadium && (
-                        <div className="flex items-center space-x-1 text-sm text-[#A0A0AB]">
+                        <div className="flex items-center justify-center space-x-1 text-sm text-[#A0A0AB] pt-3 border-t border-white/5">
                           <MapPin className="w-4 h-4" />
                           <span>{fixture.stadium}</span>
                         </div>

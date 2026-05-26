@@ -7,8 +7,8 @@ const API = `${BACKEND_URL}/api`;
 
 export const AdminDashboard = () => {
   const [stats, setStats] = useState({
-    fixtures: 0,
-    results: 0,
+    scheduled: 0,
+    finished: 0,
     standings: 0,
     knockout: 0
   });
@@ -19,15 +19,14 @@ export const AdminDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const [fixtures, results, standings, knockout] = await Promise.all([
+      const [fixtures, standings, knockout] = await Promise.all([
         axios.get(`${API}/fixtures`, { withCredentials: true }),
-        axios.get(`${API}/results`, { withCredentials: true }),
         axios.get(`${API}/standings`, { withCredentials: true }),
         axios.get(`${API}/knockout`, { withCredentials: true })
       ]);
       setStats({
-        fixtures: fixtures.data.length,
-        results: results.data.length,
+        scheduled: fixtures.data.filter(f => f.status === 'scheduled').length,
+        finished: fixtures.data.filter(f => f.status === 'finished').length,
         standings: standings.data.length,
         knockout: knockout.data.length
       });
@@ -37,17 +36,18 @@ export const AdminDashboard = () => {
   };
 
   const statCards = [
-    { label: 'Total Fixtures', value: stats.fixtures, icon: Calendar, color: 'text-[#39FF14]' },
-    { label: 'Completed Matches', value: stats.results, icon: BarChart3, color: 'text-[#39FF14]' },
-    { label: 'Team Standings', value: stats.standings, icon: Award, color: 'text-[#39FF14]' },
-    { label: 'Knockout Matches', value: stats.knockout, icon: Target, color: 'text-[#39FF14]' }
+    { label: 'Jadwal Akan Datang', value: stats.scheduled, icon: Calendar },
+    { label: 'Pertandingan Selesai', value: stats.finished, icon: BarChart3 },
+    { label: 'Tim di Klasemen', value: stats.standings, icon: Award },
+    { label: 'Match Knockout', value: stats.knockout, icon: Target }
   ];
 
   return (
     <div className="p-8">
-      <h1 className="text-4xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed'] mb-8">
+      <h1 className="text-4xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed'] mb-2">
         Dashboard
       </h1>
+      <p className="text-[#A0A0AB] mb-8">Selamat datang di Admin Panel PokerBOYA World Cup 2026</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((stat) => {
@@ -56,10 +56,10 @@ export const AdminDashboard = () => {
             <div
               key={stat.label}
               data-testid={`stat-card-${stat.label.toLowerCase().replace(/\s+/g, '-')}`}
-              className="bg-[#12121A] border border-white/10 rounded-sm p-6 hover:border-white/20 transition-all duration-200"
+              className="bg-[#12121A] border border-white/10 rounded-sm p-6 hover:border-[#39FF14]/30 transition-all duration-200"
             >
               <div className="flex items-center justify-between mb-4">
-                <Icon className={`w-8 h-8 ${stat.color}`} />
+                <Icon className="w-8 h-8 text-[#39FF14]" />
               </div>
               <div className="text-4xl font-[900] text-white mb-2">{stat.value}</div>
               <div className="text-sm uppercase tracking-wider text-[#A0A0AB] font-bold">{stat.label}</div>
@@ -70,15 +70,25 @@ export const AdminDashboard = () => {
 
       <div className="mt-12 bg-[#12121A] border border-white/10 rounded-sm p-8">
         <h2 className="text-2xl font-bold uppercase tracking-tight text-white font-['Barlow_Condensed'] mb-4">
-          Selamat Datang di POKERBOYA Admin Panel
+          Cara Kerja
         </h2>
-        <p className="text-[#A0A0AB] mb-4">
-          Gunakan menu di sebelah kiri untuk mengelola data Piala Dunia 2026:
-        </p>
-        <ul className="list-disc list-inside space-y-2 text-[#A0A0AB]">
-          <li><span className="font-bold text-white">Matches</span> - Tambah, edit, atau hapus jadwal pertandingan</li>
-          <li><span className="font-bold text-white">Standings</span> - Kelola klasemen grup</li>
-          <li><span className="font-bold text-white">Knockout</span> - Atur pertandingan fase gugur</li>
+        <ul className="space-y-3 text-[#A0A0AB]">
+          <li className="flex space-x-3">
+            <span className="text-[#39FF14] font-bold">1.</span>
+            <span>Klik <span className="font-bold text-white">Pertandingan</span> di sidebar untuk menambah, edit, atau hapus jadwal pertandingan</span>
+          </li>
+          <li className="flex space-x-3">
+            <span className="text-[#39FF14] font-bold">2.</span>
+            <span>Pilih jenis pertandingan: <span className="font-bold text-white">Grup A-H</span> untuk fase grup, atau <span className="font-bold text-white">16 Besar, Perempat Final, Semi Final, Final</span> untuk knockout</span>
+          </li>
+          <li className="flex space-x-3">
+            <span className="text-[#39FF14] font-bold">3.</span>
+            <span>Klik <span className="font-bold text-white">Input Skor</span> untuk mengisi hasil pertandingan</span>
+          </li>
+          <li className="flex space-x-3">
+            <span className="text-[#39FF14] font-bold">4.</span>
+            <span>Setelah skor diisi: pertandingan pindah ke <span className="font-bold text-white">Results</span>, hilang dari Fixtures, klasemen grup ter-update otomatis, dan bracket knockout ter-update juga</span>
+          </li>
         </ul>
       </div>
     </div>

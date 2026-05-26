@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Calendar, Award, Target, BarChart3, LogOut } from 'lucide-react';
+import { Calendar, BarChart3, LogOut, ExternalLink } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
 export const AdminLayout = () => {
@@ -16,9 +16,7 @@ export const AdminLayout = () => {
 
   const menuItems = [
     { name: 'Dashboard', path: '/admin', icon: BarChart3, testId: 'admin-nav-dashboard' },
-    { name: 'Matches', path: '/admin/matches', icon: Calendar, testId: 'admin-nav-matches' },
-    { name: 'Standings', path: '/admin/standings', icon: Award, testId: 'admin-nav-standings' },
-    { name: 'Knockout', path: '/admin/knockout', icon: Target, testId: 'admin-nav-knockout' },
+    { name: 'Pertandingan', path: '/admin/matches', icon: Calendar, testId: 'admin-nav-matches' },
   ];
 
   return (
@@ -27,13 +25,8 @@ export const AdminLayout = () => {
         <div className="p-6 border-b border-white/10">
           <Link to="/admin" className="flex items-center space-x-3">
             <img src="/pokerboya-logo.png" alt="PokerBoya" className="h-10 w-auto" />
-            <div>
-              <h1 className="text-xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed']">
-                POKERBOYA
-              </h1>
-              <p className="text-xs text-[#A0A0AB]">{user?.email}</p>
-            </div>
           </Link>
+          <p className="text-xs text-[#A0A0AB] mt-3 truncate">{user?.email}</p>
         </div>
 
         <nav className="flex-1 p-4 space-y-2">
@@ -56,6 +49,17 @@ export const AdminLayout = () => {
               </Link>
             );
           })}
+
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="admin-nav-public"
+            className="flex items-center space-x-3 px-4 py-3 rounded-sm text-[#A0A0AB] hover:bg-white/5 hover:text-white transition-colors"
+          >
+            <ExternalLink className="w-5 h-5" />
+            <span className="font-bold uppercase text-sm tracking-tight">Lihat Public</span>
+          </a>
         </nav>
 
         <div className="p-4 border-t border-white/10">

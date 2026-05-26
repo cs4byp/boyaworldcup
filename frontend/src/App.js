@@ -11,8 +11,6 @@ import { Knockout } from "./pages/Knockout";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import { AdminMatches } from "./pages/admin/AdminMatches";
-import { AdminStandings } from "./pages/admin/AdminStandings";
-import { AdminKnockout } from "./pages/admin/AdminKnockout";
 
 function App() {
   return (
@@ -33,8 +31,6 @@ function App() {
           >
             <Route index element={<AdminDashboard />} />
             <Route path="matches" element={<AdminMatches />} />
-            <Route path="standings" element={<AdminStandings />} />
-            <Route path="knockout" element={<AdminKnockout />} />
           </Route>
         </Routes>
         <Toaster />

@@ -41,7 +41,7 @@ export const Results = () => {
             <div className="text-[#39FF14] text-lg font-bold uppercase">Loading...</div>
           </div>
         ) : results.length === 0 ? (
-          <div className="text-center py-12">
+          <div className="text-center py-12 bg-[#12121A] border border-white/10 rounded-sm">
             <p className="text-[#A0A0AB] text-lg">Belum ada hasil pertandingan</p>
           </div>
         ) : (
@@ -50,10 +50,12 @@ export const Results = () => {
               <div
                 key={result.id}
                 data-testid={`result-card-${result.id}`}
-                className="match-card bg-[#12121A] border border-white/10 rounded-sm p-6 hover:border-white/20"
+                className="match-card bg-[#12121A] border border-white/10 rounded-sm p-6 hover:border-[#39FF14]/30"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs uppercase tracking-wider text-[#A0A0AB] font-bold">{result.stage}</span>
+                  <span className="text-xs uppercase tracking-wider text-[#39FF14] font-bold bg-[#39FF14]/10 px-2 py-1 rounded-sm">
+                    {result.match_type}
+                  </span>
                   <span className="bg-white/10 text-[#A0A0AB] text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-wider">
                     Selesai
                   </span>
@@ -77,11 +79,9 @@ export const Results = () => {
                     <div className="text-4xl font-[900] text-[#39FF14]">{result.away_score}</div>
                   </div>
                 </div>
-                {result.group && (
-                  <div className="text-xs uppercase tracking-wider text-[#A0A0AB] mt-4 text-center">
-                    Grup {result.group}
-                  </div>
-                )}
+                <div className="text-xs uppercase tracking-wider text-[#A0A0AB] mt-4 text-center pt-3 border-t border-white/5">
+                  {new Date(result.date).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}
+                </div>
               </div>
             ))}
           </div>
