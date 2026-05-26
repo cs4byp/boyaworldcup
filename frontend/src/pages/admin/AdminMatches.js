@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import { TeamFlag } from '../../components/TeamFlag';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -120,9 +121,9 @@ export const AdminMatches = () => {
   };
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-4xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed']">
+    <div className="p-4 sm:p-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 gap-3">
+        <h1 className="text-3xl sm:text-4xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed']">
           Kelola Pertandingan
         </h1>
         <Button
@@ -265,8 +266,10 @@ export const AdminMatches = () => {
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    <div className="text-white font-bold">
-                      {fixture.home_team} <span className="text-[#A0A0AB]">vs</span> {fixture.away_team}
+                    <div className="text-white font-bold flex items-center space-x-2 flex-wrap">
+                      <TeamFlag team={fixture.home_team} size="sm" />
+                      <span className="text-[#A0A0AB] mx-1">vs</span>
+                      <TeamFlag team={fixture.away_team} size="sm" />
                     </div>
                     {fixture.home_score !== null && fixture.home_score !== undefined && (
                       <div className="text-sm text-[#39FF14] font-bold mt-1">

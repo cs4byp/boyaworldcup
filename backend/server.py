@@ -354,6 +354,95 @@ async def get_knockout():
     return result
 
 
+@api_router.post("/admin/seed-worldcup")
+async def seed_worldcup(request: Request):
+    user = await get_current_user(request)
+    if user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Clear existing data
+    await db.fixtures.delete_many({})
+    await db.standings.delete_many({})
+    
+    groups = {
+        "A": ["Indonesia", "Brazil", "Belgia", "Maroko"],
+        "B": ["Argentina", "Meksiko", "Polandia", "Arab Saudi"],
+        "C": ["Prancis", "Denmark", "Tunisia", "Australia"],
+        "D": ["Inggris", "Iran", "Amerika Serikat", "Wales"],
+        "E": ["Spanyol", "Jerman", "Jepang", "Kosta Rika"],
+        "F": ["Belanda", "Senegal", "Ekuador", "Qatar"],
+        "G": ["Portugal", "Korea Selatan", "Uruguay", "Ghana"],
+        "H": ["Kroasia", "Italia", "Kanada", "Kamerun"],
+    }
+    
+    stadiums = [
+        "MetLife Stadium, New York",
+        "SoFi Stadium, Los Angeles",
+        "AT&T Stadium, Dallas",
+        "Mercedes-Benz Stadium, Atlanta",
+        "Lumen Field, Seattle",
+        "Estadio Azteca, Meksiko",
+        "BC Place, Vancouver",
+        "BMO Field, Toronto",
+        "Hard Rock Stadium, Miami",
+        "Lincoln Financial Field, Philadelphia",
+    ]
+    
+    times = ["16:00", "19:00", "22:00", "01:00"]
+    
+    # Match days: 3 rounds per group, spread across 12 days (June 11-22, 2026)
+    # Round 1 days: June 11-14, Round 2: June 15-18, Round 3: June 19-22
+    round_dates = {
+        1: ["2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14"],
+        2: ["2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18"],
+        3: ["2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22"],
+    }
+    
+    fixtures_to_create = []
+    stadium_idx = 0
+    
+    group_letters = list(groups.keys())
+    for g_idx, (group_letter, teams) in enumerate(groups.items()):
+        # 3 matchdays, each with 2 matches
+        matchdays = [
+            [(teams[0], teams[1]), (teams[2], teams[3])],  # Round 1
+            [(teams[0], teams[2]), (teams[1], teams[3])],  # Round 2
+            [(teams[0], teams[3]), (teams[1], teams[2])],  # Round 3
+        ]
+        
+        for round_num, pairs in enumerate(matchdays, 1):
+            dates = round_dates[round_num]
+            for match_idx, (home, away) in enumerate(pairs):
+                # Distribute matches across days
+                day = dates[(g_idx + match_idx) % len(dates)]
+                time = times[(g_idx + match_idx + round_num) % len(times)]
+                stadium = stadiums[stadium_idx % len(stadiums)]
+                stadium_idx += 1
+                
+                fixtures_to_create.append({
+                    "id": str(ObjectId()),
+                    "match_type": f"Grup {group_letter}",
+                    "date": day,
+                    "time": time,
+                    "home_team": home,
+                    "away_team": away,
+                    "stadium": stadium,
+                    "status": "scheduled",
+                    "home_score": None,
+                    "away_score": None
+                })
+    
+    if fixtures_to_create:
+        await db.fixtures.insert_many(fixtures_to_create)
+    
+    return {
+        "message": "Data Piala Dunia 2026 berhasil di-seed",
+        "fixtures_created": len(fixtures_to_create),
+        "groups": len(groups),
+        "teams": sum(len(t) for t in groups.values())
+    }
+
+
 app.include_router(api_router)
 
 app.add_middleware(

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { BarChart3, Calendar, Award, Target } from 'lucide-react';
+import { BarChart3, Calendar, Award, Target, Database, Loader2 } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -12,6 +14,7 @@ export const AdminDashboard = () => {
     standings: 0,
     knockout: 0
   });
+  const [seeding, setSeeding] = useState(false);
 
   useEffect(() => {
     fetchStats();
@@ -35,6 +38,22 @@ export const AdminDashboard = () => {
     }
   };
 
+  const handleSeed = async () => {
+    if (!window.confirm('Ini akan menghapus SEMUA data fixtures & standings yang ada, lalu mengisi dengan 48 pertandingan grup Piala Dunia 2026. Lanjutkan?')) {
+      return;
+    }
+    setSeeding(true);
+    try {
+      const { data } = await axios.post(`${API}/admin/seed-worldcup`, {}, { withCredentials: true });
+      toast.success(`Berhasil! ${data.fixtures_created} pertandingan, ${data.teams} tim di ${data.groups} grup.`);
+      fetchStats();
+    } catch (error) {
+      toast.error('Gagal seed data: ' + (error.response?.data?.detail || error.message));
+    } finally {
+      setSeeding(false);
+    }
+  };
+
   const statCards = [
     { label: 'Jadwal Akan Datang', value: stats.scheduled, icon: Calendar },
     { label: 'Pertandingan Selesai', value: stats.finished, icon: BarChart3 },
@@ -43,51 +62,85 @@ export const AdminDashboard = () => {
   ];
 
   return (
-    <div className="p-8">
-      <h1 className="text-4xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed'] mb-2">
+    <div className="p-4 sm:p-8">
+      <h1 className="text-3xl sm:text-4xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed'] mb-2">
         Dashboard
       </h1>
-      <p className="text-[#A0A0AB] mb-8">Selamat datang di Admin Panel PokerBOYA World Cup 2026</p>
+      <p className="text-sm sm:text-base text-[#A0A0AB] mb-6 sm:mb-8">Selamat datang di Admin Panel PokerBOYA World Cup 2026</p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {statCards.map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.label}
               data-testid={`stat-card-${stat.label.toLowerCase().replace(/\s+/g, '-')}`}
-              className="bg-[#12121A] border border-white/10 rounded-sm p-6 hover:border-[#39FF14]/30 transition-all duration-200"
+              className="bg-[#12121A] border border-white/10 rounded-sm p-4 sm:p-6 hover:border-[#39FF14]/30 transition-all duration-200"
             >
-              <div className="flex items-center justify-between mb-4">
-                <Icon className="w-8 h-8 text-[#39FF14]" />
+              <div className="flex items-center justify-between mb-2 sm:mb-4">
+                <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-[#39FF14]" />
               </div>
-              <div className="text-4xl font-[900] text-white mb-2">{stat.value}</div>
-              <div className="text-sm uppercase tracking-wider text-[#A0A0AB] font-bold">{stat.label}</div>
+              <div className="text-3xl sm:text-4xl font-[900] text-white mb-1 sm:mb-2">{stat.value}</div>
+              <div className="text-[10px] sm:text-sm uppercase tracking-wider text-[#A0A0AB] font-bold">{stat.label}</div>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-12 bg-[#12121A] border border-white/10 rounded-sm p-8">
-        <h2 className="text-2xl font-bold uppercase tracking-tight text-white font-['Barlow_Condensed'] mb-4">
+      <div className="mt-8 sm:mt-12 bg-gradient-to-br from-[#12121A] to-[#1C1C26] border border-[#39FF14]/30 rounded-sm p-6 sm:p-8">
+        <div className="flex items-start space-x-4">
+          <div className="bg-[#39FF14]/10 p-3 rounded-sm flex-shrink-0">
+            <Database className="w-6 h-6 text-[#39FF14]" />
+          </div>
+          <div className="flex-1">
+            <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white font-['Barlow_Condensed'] mb-2">
+              Seed Data Piala Dunia 2026
+            </h2>
+            <p className="text-sm text-[#A0A0AB] mb-4">
+              Klik tombol di bawah untuk mengisi otomatis 32 tim di 8 grup (Grup A-H) dengan total 48 pertandingan fase grup. Cocok untuk memulai dengan cepat.
+            </p>
+            <Button
+              data-testid="seed-button"
+              onClick={handleSeed}
+              disabled={seeding}
+              className="bg-[#39FF14] text-black font-bold uppercase tracking-tight rounded-sm px-6 py-3 hover:bg-[#32E612] transition-colors flex items-center space-x-2 disabled:opacity-50"
+            >
+              {seeding ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span>Memproses...</span>
+                </>
+              ) : (
+                <>
+                  <Database className="w-5 h-5" />
+                  <span>Seed Data Sekarang</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 sm:mt-8 bg-[#12121A] border border-white/10 rounded-sm p-6 sm:p-8">
+        <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white font-['Barlow_Condensed'] mb-4">
           Cara Kerja
         </h2>
-        <ul className="space-y-3 text-[#A0A0AB]">
+        <ul className="space-y-3 text-sm sm:text-base text-[#A0A0AB]">
           <li className="flex space-x-3">
-            <span className="text-[#39FF14] font-bold">1.</span>
-            <span>Klik <span className="font-bold text-white">Pertandingan</span> di sidebar untuk menambah, edit, atau hapus jadwal pertandingan</span>
+            <span className="text-[#39FF14] font-bold flex-shrink-0">1.</span>
+            <span>Klik <span className="font-bold text-white">Pertandingan</span> di sidebar untuk menambah, edit, atau hapus jadwal</span>
           </li>
           <li className="flex space-x-3">
-            <span className="text-[#39FF14] font-bold">2.</span>
-            <span>Pilih jenis pertandingan: <span className="font-bold text-white">Grup A-H</span> untuk fase grup, atau <span className="font-bold text-white">16 Besar, Perempat Final, Semi Final, Final</span> untuk knockout</span>
+            <span className="text-[#39FF14] font-bold flex-shrink-0">2.</span>
+            <span>Pilih jenis: <span className="font-bold text-white">Grup A-H</span> atau <span className="font-bold text-white">16 Besar, Perempat/Semi/Final</span></span>
           </li>
           <li className="flex space-x-3">
-            <span className="text-[#39FF14] font-bold">3.</span>
-            <span>Klik <span className="font-bold text-white">Input Skor</span> untuk mengisi hasil pertandingan</span>
+            <span className="text-[#39FF14] font-bold flex-shrink-0">3.</span>
+            <span>Klik <span className="font-bold text-white">Input Skor</span> untuk hasil pertandingan</span>
           </li>
           <li className="flex space-x-3">
-            <span className="text-[#39FF14] font-bold">4.</span>
-            <span>Setelah skor diisi: pertandingan pindah ke <span className="font-bold text-white">Results</span>, hilang dari Fixtures, klasemen grup ter-update otomatis, dan bracket knockout ter-update juga</span>
+            <span className="text-[#39FF14] font-bold flex-shrink-0">4.</span>
+            <span>Setelah skor diisi: pindah ke <span className="font-bold text-white">Results</span>, klasemen/knockout ter-update otomatis</span>
           </li>
         </ul>
       </div>

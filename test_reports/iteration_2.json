@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 2 testing for WC26 PokerBOYA with new schema (match_type, seed-worldcup, knockout derived from fixtures, flags). Backend pytest: 17/17 passed covering auth, seed creates 48 fixtures across 8 groups (6 matches/group, all match_type=Grup A..H), invalid match_type rejected, negative scores rejected, group result auto-updates standings, knockout endpoint derives correctly and updates after scoring. Frontend: All 4 public pages render with team flags from flagcdn.com (Home shows 94 flags, Standings shows Grup A with 2 flags, Results shows finished Indonesia 3-1 Brazil with flags, Knockout shows empty state). No 'Admin' link on public header (only PokerBoya logo). Admin login works, dashboard shows 4 stats cards + Seed Data button, Admin Pertandingan table renders 48 fixtures with flags, mobile-responsive layout present.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/fixtures POST", "issue": "No duplicate-pair guard - same home/away/match_type can be inserted twice."},
+      {"endpoint": "/api/admin/seed-worldcup", "issue": "Destructive: wipes existing fixtures/standings without confirmation flag - acceptable for MVP but should be flagged in UI (currently warns via Cara Kerja text)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Public pages on load", "issues": ["AuthContext calls /api/auth/me on every public page load and gets 401 (logged in browser console). Not user-visible but noisy. Could check auth lazily only when accessing /admin."]},
+      {"screen": "Knockout public page", "issues": ["Empty state has no flags/preview when no knockout fixtures exist - shows blank area below header. Consider richer empty state."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Suppress /api/auth/me 401 console noise on public pages (e.g., do not call /me unless route is /admin/*).",
+    "Add a confirm dialog or 'force=true' query param to /api/admin/seed-worldcup to prevent accidental destruction of existing data.",
+    "Optional: add unique constraint on (match_type, home_team, away_team) to avoid duplicate pairings in seed/manual create."
+  ],
+  "critical_code_review_comments": [
+    "server.py: secure=False on cookies - acceptable in preview, must flip to True with https in production.",
+    "server.py: refresh_token cookie is set on login but no /api/auth/refresh endpoint exists - dead code or missing feature.",
+    "server.py: recalculate_group_standings deletes-then-inserts standings on every result - works for MVP scale (32 teams) but inefficient for larger datasets.",
+    "server.py: seed_worldcup wipes ALL fixtures + standings unconditionally; an admin click can lose all manual data without warning from backend."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py", "/app/test_reports/iteration_2.json", "/app/test_reports/pytest/pytest_results.xml"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin@worldcup.com / worldcup2026admin (verified working)",
+  "seed_data_creation": "Seed endpoint POST /api/admin/seed-worldcup invoked during testing - created 48 fixtures across Grup A-H. One Grup A result (Indonesia 3-1 Brazil) was posted during test to validate standings auto-update.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest covers seed + flags + match_type schema. After seeding, DB has 48 group fixtures (1 finished: Indonesia 3-1 Brazil in Grup A). Knockout fixtures need to be created manually via /api/fixtures with match_type in ['16 Besar','Perempat Final','Semi Final','Perebutan Juara 3','Final']. AuthContext on frontend calls /me on app load, producing harmless 401 on public pages. Public URL: https://cup-central-8.preview.emergentagent.com."
+}
