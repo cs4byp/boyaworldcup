@@ -380,123 +380,159 @@ async def seed_worldcup(request: Request):
         "L": ["Inggris", "Kroasia", "Ghana", "Panama"],
     }
     
-    # Real FIFA WC 2026 group stage fixtures
-    # All times in WIB (Asia/Jakarta UTC+7), dates adjusted to WIB date
-    # Source: FIFA official + venue host city schedules
+    # Real FIFA WC 2026 group stage fixtures (all 72 matches)
+    # Source: roadtrips.com official schedule + FIFA/host city pages
+    # Conversion: EST/EDT time + 11 hours = WIB time (next day)
     REAL_FIXTURES = [
-        # === Matchday 1 (June 11-16 local = June 12-17 WIB) ===
-        # Group A
-        {"match_type": "Grup A", "date": "2026-06-12", "time": "07:00", "home_team": "Meksiko", "away_team": "Afrika Selatan", "stadium": "Estadio Azteca, Mexico City"},
-        {"match_type": "Grup A", "date": "2026-06-12", "time": "10:00", "home_team": "Korea Selatan", "away_team": "Ceko", "stadium": "Estadio Akron, Guadalajara"},
-        # Group B
+        # ===== Matchday 1 =====
+        # Match 1: 11-Jun 15:00 EST → 12-Jun 02:00 WIB
+        {"match_type": "Grup A", "date": "2026-06-12", "time": "02:00", "home_team": "Meksiko", "away_team": "Afrika Selatan", "stadium": "Estadio Azteca, Mexico City"},
+        # Match 2: 11-Jun 22:00 EST → 12-Jun 09:00 WIB
+        {"match_type": "Grup A", "date": "2026-06-12", "time": "09:00", "home_team": "Korea Selatan", "away_team": "Ceko", "stadium": "Estadio Akron, Guadalajara"},
+        # Match 3: 12-Jun 15:00 EST → 13-Jun 02:00 WIB
         {"match_type": "Grup B", "date": "2026-06-13", "time": "02:00", "home_team": "Kanada", "away_team": "Bosnia", "stadium": "BMO Field, Toronto"},
-        {"match_type": "Grup B", "date": "2026-06-14", "time": "05:00", "home_team": "Qatar", "away_team": "Swiss", "stadium": "Levi's Stadium, San Francisco Bay"},
-        # Group C
-        {"match_type": "Grup C", "date": "2026-06-14", "time": "05:00", "home_team": "Brazil", "away_team": "Maroko", "stadium": "MetLife Stadium, New York/NJ"},
+        # Match 4: 12-Jun 21:00 EST → 13-Jun 08:00 WIB
+        {"match_type": "Grup D", "date": "2026-06-13", "time": "08:00", "home_team": "Amerika Serikat", "away_team": "Paraguay", "stadium": "SoFi Stadium, Los Angeles"},
+        # Match 5: 13-Jun 21:00 EST → 14-Jun 08:00 WIB
         {"match_type": "Grup C", "date": "2026-06-14", "time": "08:00", "home_team": "Haiti", "away_team": "Skotlandia", "stadium": "Gillette Stadium, Boston"},
-        # Group D
-        {"match_type": "Grup D", "date": "2026-06-13", "time": "11:00", "home_team": "Amerika Serikat", "away_team": "Paraguay", "stadium": "SoFi Stadium, Los Angeles"},
-        {"match_type": "Grup D", "date": "2026-06-14", "time": "07:00", "home_team": "Australia", "away_team": "Türkiye", "stadium": "BC Place, Vancouver"},
-        # Group E
-        {"match_type": "Grup E", "date": "2026-06-15", "time": "01:00", "home_team": "Jerman", "away_team": "Curaçao", "stadium": "NRG Stadium, Houston"},
+        # Match 6: 14-Jun 00:00 EST → 14-Jun 11:00 WIB
+        {"match_type": "Grup D", "date": "2026-06-14", "time": "11:00", "home_team": "Australia", "away_team": "Türkiye", "stadium": "BC Place, Vancouver"},
+        # Match 7: 13-Jun 18:00 EST → 14-Jun 05:00 WIB
+        {"match_type": "Grup C", "date": "2026-06-14", "time": "05:00", "home_team": "Brazil", "away_team": "Maroko", "stadium": "MetLife Stadium, New York/NJ"},
+        # Match 8: 13-Jun 15:00 EST → 14-Jun 02:00 WIB
+        {"match_type": "Grup B", "date": "2026-06-14", "time": "02:00", "home_team": "Qatar", "away_team": "Swiss", "stadium": "Levi's Stadium, San Francisco"},
+        # Match 9: 14-Jun 19:00 EST → 15-Jun 06:00 WIB
         {"match_type": "Grup E", "date": "2026-06-15", "time": "06:00", "home_team": "Pantai Gading", "away_team": "Ekuador", "stadium": "Lincoln Financial Field, Philadelphia"},
-        # Group F
-        {"match_type": "Grup F", "date": "2026-06-15", "time": "04:00", "home_team": "Belanda", "away_team": "Jepang", "stadium": "AT&T Stadium, Dallas"},
-        {"match_type": "Grup F", "date": "2026-06-15", "time": "10:00", "home_team": "Swedia", "away_team": "Tunisia", "stadium": "Estadio BBVA, Monterrey"},
-        # Group G
-        {"match_type": "Grup G", "date": "2026-06-16", "time": "05:00", "home_team": "Belgia", "away_team": "Mesir", "stadium": "Lumen Field, Seattle"},
-        {"match_type": "Grup G", "date": "2026-06-16", "time": "11:00", "home_team": "Iran", "away_team": "Selandia Baru", "stadium": "SoFi Stadium, Los Angeles"},
-        # Group H
-        {"match_type": "Grup H", "date": "2026-06-15", "time": "23:00", "home_team": "Spanyol", "away_team": "Tanjung Verde", "stadium": "Mercedes-Benz Stadium, Atlanta"},
+        # Match 10: 14-Jun 13:00 EST → 15-Jun 00:00 WIB
+        {"match_type": "Grup E", "date": "2026-06-15", "time": "00:00", "home_team": "Jerman", "away_team": "Curaçao", "stadium": "NRG Stadium, Houston"},
+        # Match 11: 14-Jun 16:00 EST → 15-Jun 03:00 WIB
+        {"match_type": "Grup F", "date": "2026-06-15", "time": "03:00", "home_team": "Belanda", "away_team": "Jepang", "stadium": "AT&T Stadium, Dallas"},
+        # Match 12: 14-Jun 22:00 EST → 15-Jun 09:00 WIB
+        {"match_type": "Grup F", "date": "2026-06-15", "time": "09:00", "home_team": "Swedia", "away_team": "Tunisia", "stadium": "Estadio BBVA, Monterrey"},
+        # Match 13: 15-Jun 18:00 EST → 16-Jun 05:00 WIB
         {"match_type": "Grup H", "date": "2026-06-16", "time": "05:00", "home_team": "Arab Saudi", "away_team": "Uruguay", "stadium": "Hard Rock Stadium, Miami"},
-        # Group I
+        # Match 14: 15-Jun 12:00 EST → 15-Jun 23:00 WIB
+        {"match_type": "Grup H", "date": "2026-06-15", "time": "23:00", "home_team": "Spanyol", "away_team": "Tanjung Verde", "stadium": "Mercedes-Benz Stadium, Atlanta"},
+        # Match 15: 15-Jun 21:00 EST → 16-Jun 08:00 WIB
+        {"match_type": "Grup G", "date": "2026-06-16", "time": "08:00", "home_team": "Iran", "away_team": "Selandia Baru", "stadium": "SoFi Stadium, Los Angeles"},
+        # Match 16: 15-Jun 15:00 EST → 16-Jun 02:00 WIB
+        {"match_type": "Grup G", "date": "2026-06-16", "time": "02:00", "home_team": "Belgia", "away_team": "Mesir", "stadium": "Lumen Field, Seattle"},
+        # Match 17: 16-Jun 15:00 EST → 17-Jun 02:00 WIB
         {"match_type": "Grup I", "date": "2026-06-17", "time": "02:00", "home_team": "Prancis", "away_team": "Senegal", "stadium": "MetLife Stadium, New York/NJ"},
+        # Match 18: 16-Jun 18:00 EST → 17-Jun 05:00 WIB
         {"match_type": "Grup I", "date": "2026-06-17", "time": "05:00", "home_team": "Irak", "away_team": "Norwegia", "stadium": "Gillette Stadium, Boston"},
-        # Group J
+        # Match 19: 16-Jun 21:00 EST → 17-Jun 08:00 WIB
         {"match_type": "Grup J", "date": "2026-06-17", "time": "08:00", "home_team": "Argentina", "away_team": "Aljazair", "stadium": "Arrowhead Stadium, Kansas City"},
-        {"match_type": "Grup J", "date": "2026-06-17", "time": "14:00", "home_team": "Austria", "away_team": "Yordania", "stadium": "Levi's Stadium, San Francisco Bay"},
-        # Group K
-        {"match_type": "Grup K", "date": "2026-06-18", "time": "02:00", "home_team": "Portugal", "away_team": "DR Kongo", "stadium": "AT&T Stadium, Dallas"},
-        {"match_type": "Grup K", "date": "2026-06-18", "time": "08:00", "home_team": "Uzbekistan", "away_team": "Kolombia", "stadium": "Hard Rock Stadium, Miami"},
-        # Group L
-        {"match_type": "Grup L", "date": "2026-06-18", "time": "05:00", "home_team": "Inggris", "away_team": "Kroasia", "stadium": "MetLife Stadium, New York/NJ"},
-        {"match_type": "Grup L", "date": "2026-06-18", "time": "11:00", "home_team": "Ghana", "away_team": "Panama", "stadium": "SoFi Stadium, Los Angeles"},
+        # Match 20: 17-Jun 00:00 EST → 17-Jun 11:00 WIB
+        {"match_type": "Grup J", "date": "2026-06-17", "time": "11:00", "home_team": "Austria", "away_team": "Yordania", "stadium": "Levi's Stadium, San Francisco"},
+        # Match 21: 17-Jun 19:00 EST → 18-Jun 06:00 WIB
+        {"match_type": "Grup L", "date": "2026-06-18", "time": "06:00", "home_team": "Ghana", "away_team": "Panama", "stadium": "BMO Field, Toronto"},
+        # Match 22: 17-Jun 16:00 EST → 18-Jun 03:00 WIB
+        {"match_type": "Grup L", "date": "2026-06-18", "time": "03:00", "home_team": "Inggris", "away_team": "Kroasia", "stadium": "AT&T Stadium, Dallas"},
+        # Match 23: 17-Jun 13:00 EST → 18-Jun 00:00 WIB
+        {"match_type": "Grup K", "date": "2026-06-18", "time": "00:00", "home_team": "Portugal", "away_team": "DR Kongo", "stadium": "NRG Stadium, Houston"},
+        # Match 24: 17-Jun 22:00 EST → 18-Jun 09:00 WIB
+        {"match_type": "Grup K", "date": "2026-06-18", "time": "09:00", "home_team": "Uzbekistan", "away_team": "Kolombia", "stadium": "Estadio Azteca, Mexico City"},
 
-        # === Matchday 2 (June 17-22 local = June 18-23 WIB) - T1 vs T3, T4 vs T2 ===
-        # Group A (June 17 local)
-        {"match_type": "Grup A", "date": "2026-06-18", "time": "08:00", "home_team": "Meksiko", "away_team": "Korea Selatan", "stadium": "Estadio Azteca, Mexico City"},
-        {"match_type": "Grup A", "date": "2026-06-18", "time": "05:00", "home_team": "Ceko", "away_team": "Afrika Selatan", "stadium": "Estadio Akron, Guadalajara"},
-        # Group B
-        {"match_type": "Grup B", "date": "2026-06-19", "time": "02:00", "home_team": "Kanada", "away_team": "Qatar", "stadium": "BC Place, Vancouver"},
-        {"match_type": "Grup B", "date": "2026-06-19", "time": "05:00", "home_team": "Swiss", "away_team": "Bosnia", "stadium": "Mercedes-Benz Stadium, Atlanta"},
-        # Group C
-        {"match_type": "Grup C", "date": "2026-06-20", "time": "02:00", "home_team": "Brazil", "away_team": "Haiti", "stadium": "MetLife Stadium, New York/NJ"},
-        {"match_type": "Grup C", "date": "2026-06-20", "time": "05:00", "home_team": "Skotlandia", "away_team": "Maroko", "stadium": "Hard Rock Stadium, Miami"},
-        # Group D
-        {"match_type": "Grup D", "date": "2026-06-20", "time": "08:00", "home_team": "Amerika Serikat", "away_team": "Australia", "stadium": "SoFi Stadium, Los Angeles"},
-        {"match_type": "Grup D", "date": "2026-06-20", "time": "11:00", "home_team": "Türkiye", "away_team": "Paraguay", "stadium": "BC Place, Vancouver"},
-        # Group E
-        {"match_type": "Grup E", "date": "2026-06-21", "time": "01:00", "home_team": "Jerman", "away_team": "Pantai Gading", "stadium": "AT&T Stadium, Dallas"},
-        {"match_type": "Grup E", "date": "2026-06-21", "time": "04:00", "home_team": "Ekuador", "away_team": "Curaçao", "stadium": "NRG Stadium, Houston"},
-        # Group F
-        {"match_type": "Grup F", "date": "2026-06-21", "time": "07:00", "home_team": "Belanda", "away_team": "Swedia", "stadium": "MetLife Stadium, New York/NJ"},
-        {"match_type": "Grup F", "date": "2026-06-21", "time": "10:00", "home_team": "Tunisia", "away_team": "Jepang", "stadium": "Estadio BBVA, Monterrey"},
-        # Group G
-        {"match_type": "Grup G", "date": "2026-06-22", "time": "02:00", "home_team": "Belgia", "away_team": "Iran", "stadium": "Lumen Field, Seattle"},
-        {"match_type": "Grup G", "date": "2026-06-22", "time": "05:00", "home_team": "Selandia Baru", "away_team": "Mesir", "stadium": "Hard Rock Stadium, Miami"},
-        # Group H
-        {"match_type": "Grup H", "date": "2026-06-22", "time": "08:00", "home_team": "Spanyol", "away_team": "Arab Saudi", "stadium": "Mercedes-Benz Stadium, Atlanta"},
-        {"match_type": "Grup H", "date": "2026-06-22", "time": "11:00", "home_team": "Uruguay", "away_team": "Tanjung Verde", "stadium": "Estadio Azteca, Mexico City"},
-        # Group I
-        {"match_type": "Grup I", "date": "2026-06-23", "time": "02:00", "home_team": "Prancis", "away_team": "Irak", "stadium": "MetLife Stadium, New York/NJ"},
-        {"match_type": "Grup I", "date": "2026-06-23", "time": "05:00", "home_team": "Norwegia", "away_team": "Senegal", "stadium": "Gillette Stadium, Boston"},
-        # Group J
-        {"match_type": "Grup J", "date": "2026-06-23", "time": "08:00", "home_team": "Argentina", "away_team": "Austria", "stadium": "Arrowhead Stadium, Kansas City"},
-        {"match_type": "Grup J", "date": "2026-06-23", "time": "11:00", "home_team": "Yordania", "away_team": "Aljazair", "stadium": "AT&T Stadium, Dallas"},
-        # Group K
-        {"match_type": "Grup K", "date": "2026-06-23", "time": "23:00", "home_team": "Portugal", "away_team": "Uzbekistan", "stadium": "AT&T Stadium, Dallas"},
-        {"match_type": "Grup K", "date": "2026-06-24", "time": "05:00", "home_team": "Kolombia", "away_team": "DR Kongo", "stadium": "Hard Rock Stadium, Miami"},
-        # Group L
-        {"match_type": "Grup L", "date": "2026-06-24", "time": "02:00", "home_team": "Inggris", "away_team": "Ghana", "stadium": "MetLife Stadium, New York/NJ"},
-        {"match_type": "Grup L", "date": "2026-06-24", "time": "08:00", "home_team": "Panama", "away_team": "Kroasia", "stadium": "SoFi Stadium, Los Angeles"},
+        # ===== Matchday 2 =====
+        # Match 25: 18-Jun 12:00 EST → 18-Jun 23:00 WIB
+        {"match_type": "Grup A", "date": "2026-06-18", "time": "23:00", "home_team": "Ceko", "away_team": "Afrika Selatan", "stadium": "Mercedes-Benz Stadium, Atlanta"},
+        # Match 26: 18-Jun 15:00 EST → 19-Jun 02:00 WIB
+        {"match_type": "Grup B", "date": "2026-06-19", "time": "02:00", "home_team": "Swiss", "away_team": "Bosnia", "stadium": "SoFi Stadium, Los Angeles"},
+        # Match 27: 18-Jun 18:00 EST → 19-Jun 05:00 WIB
+        {"match_type": "Grup B", "date": "2026-06-19", "time": "05:00", "home_team": "Kanada", "away_team": "Qatar", "stadium": "BC Place, Vancouver"},
+        # Match 28: 18-Jun 21:00 EST → 19-Jun 08:00 WIB
+        {"match_type": "Grup A", "date": "2026-06-19", "time": "08:00", "home_team": "Meksiko", "away_team": "Korea Selatan", "stadium": "Estadio Akron, Guadalajara"},
+        # Match 29: 19-Jun 21:00 EST → 20-Jun 08:00 WIB
+        {"match_type": "Grup C", "date": "2026-06-20", "time": "08:00", "home_team": "Brazil", "away_team": "Haiti", "stadium": "Lincoln Financial Field, Philadelphia"},
+        # Match 30: 19-Jun 18:00 EST → 20-Jun 05:00 WIB
+        {"match_type": "Grup C", "date": "2026-06-20", "time": "05:00", "home_team": "Skotlandia", "away_team": "Maroko", "stadium": "Gillette Stadium, Boston"},
+        # Match 31: 19-Jun 23:00 EST → 20-Jun 10:00 WIB
+        {"match_type": "Grup D", "date": "2026-06-20", "time": "10:00", "home_team": "Türkiye", "away_team": "Paraguay", "stadium": "Levi's Stadium, San Francisco"},
+        # Match 32: 19-Jun 15:00 EST → 20-Jun 02:00 WIB
+        {"match_type": "Grup D", "date": "2026-06-20", "time": "02:00", "home_team": "Amerika Serikat", "away_team": "Australia", "stadium": "Lumen Field, Seattle"},
+        # Match 33: 20-Jun 16:00 EST → 21-Jun 03:00 WIB
+        {"match_type": "Grup E", "date": "2026-06-21", "time": "03:00", "home_team": "Jerman", "away_team": "Pantai Gading", "stadium": "BMO Field, Toronto"},
+        # Match 34: 20-Jun 20:00 EST → 21-Jun 07:00 WIB
+        {"match_type": "Grup E", "date": "2026-06-21", "time": "07:00", "home_team": "Ekuador", "away_team": "Curaçao", "stadium": "Arrowhead Stadium, Kansas City"},
+        # Match 35: 20-Jun 13:00 EST → 21-Jun 00:00 WIB
+        {"match_type": "Grup F", "date": "2026-06-21", "time": "00:00", "home_team": "Belanda", "away_team": "Swedia", "stadium": "NRG Stadium, Houston"},
+        # Match 36: 21-Jun 00:00 EST → 21-Jun 11:00 WIB
+        {"match_type": "Grup F", "date": "2026-06-21", "time": "11:00", "home_team": "Tunisia", "away_team": "Jepang", "stadium": "Estadio BBVA, Monterrey"},
+        # Match 37: 21-Jun 18:00 EST → 22-Jun 05:00 WIB
+        {"match_type": "Grup H", "date": "2026-06-22", "time": "05:00", "home_team": "Uruguay", "away_team": "Tanjung Verde", "stadium": "Hard Rock Stadium, Miami"},
+        # Match 38: 21-Jun 12:00 EST → 21-Jun 23:00 WIB
+        {"match_type": "Grup H", "date": "2026-06-21", "time": "23:00", "home_team": "Spanyol", "away_team": "Arab Saudi", "stadium": "Mercedes-Benz Stadium, Atlanta"},
+        # Match 39: 21-Jun 15:00 EST → 22-Jun 02:00 WIB
+        {"match_type": "Grup G", "date": "2026-06-22", "time": "02:00", "home_team": "Belgia", "away_team": "Iran", "stadium": "SoFi Stadium, Los Angeles"},
+        # Match 40: 21-Jun 21:00 EST → 22-Jun 08:00 WIB
+        {"match_type": "Grup G", "date": "2026-06-22", "time": "08:00", "home_team": "Selandia Baru", "away_team": "Mesir", "stadium": "BC Place, Vancouver"},
+        # Match 41: 22-Jun 20:00 EST → 23-Jun 07:00 WIB
+        {"match_type": "Grup I", "date": "2026-06-23", "time": "07:00", "home_team": "Norwegia", "away_team": "Senegal", "stadium": "MetLife Stadium, New York/NJ"},
+        # Match 42: 22-Jun 17:00 EST → 23-Jun 04:00 WIB
+        {"match_type": "Grup I", "date": "2026-06-23", "time": "04:00", "home_team": "Prancis", "away_team": "Irak", "stadium": "Lincoln Financial Field, Philadelphia"},
+        # Match 43: 22-Jun 13:00 EST → 23-Jun 00:00 WIB
+        {"match_type": "Grup J", "date": "2026-06-23", "time": "00:00", "home_team": "Argentina", "away_team": "Austria", "stadium": "AT&T Stadium, Dallas"},
+        # Match 44: 22-Jun 23:00 EST → 23-Jun 10:00 WIB
+        {"match_type": "Grup J", "date": "2026-06-23", "time": "10:00", "home_team": "Yordania", "away_team": "Aljazair", "stadium": "Levi's Stadium, San Francisco"},
+        # Match 45: 23-Jun 16:00 EST → 24-Jun 03:00 WIB
+        {"match_type": "Grup L", "date": "2026-06-24", "time": "03:00", "home_team": "Inggris", "away_team": "Ghana", "stadium": "Gillette Stadium, Boston"},
+        # Match 46: 23-Jun 19:00 EST → 24-Jun 06:00 WIB
+        {"match_type": "Grup L", "date": "2026-06-24", "time": "06:00", "home_team": "Panama", "away_team": "Kroasia", "stadium": "BMO Field, Toronto"},
+        # Match 47: 23-Jun 13:00 EST → 24-Jun 00:00 WIB
+        {"match_type": "Grup K", "date": "2026-06-24", "time": "00:00", "home_team": "Portugal", "away_team": "Uzbekistan", "stadium": "NRG Stadium, Houston"},
+        # Match 48: 23-Jun 22:00 EST → 24-Jun 09:00 WIB
+        {"match_type": "Grup K", "date": "2026-06-24", "time": "09:00", "home_team": "Kolombia", "away_team": "DR Kongo", "stadium": "Estadio Akron, Guadalajara"},
 
-        # === Matchday 3 (June 23-27 local = June 24-28 WIB) - T4 vs T1, T2 vs T3 (same time) ===
-        # Group A
-        {"match_type": "Grup A", "date": "2026-06-25", "time": "05:00", "home_team": "Ceko", "away_team": "Meksiko", "stadium": "Estadio Akron, Guadalajara"},
-        {"match_type": "Grup A", "date": "2026-06-25", "time": "05:00", "home_team": "Afrika Selatan", "away_team": "Korea Selatan", "stadium": "Estadio Azteca, Mexico City"},
-        # Group B
-        {"match_type": "Grup B", "date": "2026-06-25", "time": "08:00", "home_team": "Swiss", "away_team": "Kanada", "stadium": "BMO Field, Toronto"},
-        {"match_type": "Grup B", "date": "2026-06-25", "time": "08:00", "home_team": "Bosnia", "away_team": "Qatar", "stadium": "BC Place, Vancouver"},
-        # Group C
-        {"match_type": "Grup C", "date": "2026-06-26", "time": "02:00", "home_team": "Skotlandia", "away_team": "Brazil", "stadium": "MetLife Stadium, New York/NJ"},
-        {"match_type": "Grup C", "date": "2026-06-26", "time": "02:00", "home_team": "Maroko", "away_team": "Haiti", "stadium": "Mercedes-Benz Stadium, Atlanta"},
-        # Group D
-        {"match_type": "Grup D", "date": "2026-06-26", "time": "05:00", "home_team": "Türkiye", "away_team": "Amerika Serikat", "stadium": "SoFi Stadium, Los Angeles"},
-        {"match_type": "Grup D", "date": "2026-06-26", "time": "05:00", "home_team": "Paraguay", "away_team": "Australia", "stadium": "BC Place, Vancouver"},
-        # Group E
-        {"match_type": "Grup E", "date": "2026-06-26", "time": "08:00", "home_team": "Ekuador", "away_team": "Jerman", "stadium": "NRG Stadium, Houston"},
-        {"match_type": "Grup E", "date": "2026-06-26", "time": "08:00", "home_team": "Curaçao", "away_team": "Pantai Gading", "stadium": "Lincoln Financial Field, Philadelphia"},
-        # Group F
-        {"match_type": "Grup F", "date": "2026-06-26", "time": "11:00", "home_team": "Tunisia", "away_team": "Belanda", "stadium": "AT&T Stadium, Dallas"},
-        {"match_type": "Grup F", "date": "2026-06-26", "time": "11:00", "home_team": "Jepang", "away_team": "Swedia", "stadium": "Estadio BBVA, Monterrey"},
-        # Group G
-        {"match_type": "Grup G", "date": "2026-06-27", "time": "05:00", "home_team": "Selandia Baru", "away_team": "Belgia", "stadium": "Lumen Field, Seattle"},
-        {"match_type": "Grup G", "date": "2026-06-27", "time": "05:00", "home_team": "Mesir", "away_team": "Iran", "stadium": "Hard Rock Stadium, Miami"},
-        # Group H
-        {"match_type": "Grup H", "date": "2026-06-27", "time": "02:00", "home_team": "Uruguay", "away_team": "Spanyol", "stadium": "Mercedes-Benz Stadium, Atlanta"},
-        {"match_type": "Grup H", "date": "2026-06-27", "time": "02:00", "home_team": "Tanjung Verde", "away_team": "Arab Saudi", "stadium": "Estadio Azteca, Mexico City"},
-        # Group I
-        {"match_type": "Grup I", "date": "2026-06-28", "time": "02:00", "home_team": "Norwegia", "away_team": "Prancis", "stadium": "MetLife Stadium, New York/NJ"},
-        {"match_type": "Grup I", "date": "2026-06-28", "time": "02:00", "home_team": "Senegal", "away_team": "Irak", "stadium": "Gillette Stadium, Boston"},
-        # Group J
-        {"match_type": "Grup J", "date": "2026-06-28", "time": "05:00", "home_team": "Yordania", "away_team": "Argentina", "stadium": "Arrowhead Stadium, Kansas City"},
-        {"match_type": "Grup J", "date": "2026-06-28", "time": "05:00", "home_team": "Aljazair", "away_team": "Austria", "stadium": "AT&T Stadium, Dallas"},
-        # Group K
-        {"match_type": "Grup K", "date": "2026-06-28", "time": "08:00", "home_team": "Kolombia", "away_team": "Portugal", "stadium": "AT&T Stadium, Dallas"},
-        {"match_type": "Grup K", "date": "2026-06-28", "time": "08:00", "home_team": "DR Kongo", "away_team": "Uzbekistan", "stadium": "Hard Rock Stadium, Miami"},
-        # Group L
-        {"match_type": "Grup L", "date": "2026-06-28", "time": "11:00", "home_team": "Panama", "away_team": "Inggris", "stadium": "MetLife Stadium, New York/NJ"},
-        {"match_type": "Grup L", "date": "2026-06-28", "time": "11:00", "home_team": "Kroasia", "away_team": "Ghana", "stadium": "SoFi Stadium, Los Angeles"},
+        # ===== Matchday 3 =====
+        # Match 49: 24-Jun 18:00 EST → 25-Jun 05:00 WIB
+        {"match_type": "Grup C", "date": "2026-06-25", "time": "05:00", "home_team": "Skotlandia", "away_team": "Brazil", "stadium": "Hard Rock Stadium, Miami"},
+        # Match 50: 24-Jun 18:00 EST → 25-Jun 05:00 WIB
+        {"match_type": "Grup C", "date": "2026-06-25", "time": "05:00", "home_team": "Maroko", "away_team": "Haiti", "stadium": "Mercedes-Benz Stadium, Atlanta"},
+        # Match 51: 24-Jun 15:00 EST → 25-Jun 02:00 WIB
+        {"match_type": "Grup B", "date": "2026-06-25", "time": "02:00", "home_team": "Swiss", "away_team": "Kanada", "stadium": "BC Place, Vancouver"},
+        # Match 52: 24-Jun 15:00 EST → 25-Jun 02:00 WIB
+        {"match_type": "Grup B", "date": "2026-06-25", "time": "02:00", "home_team": "Bosnia", "away_team": "Qatar", "stadium": "Lumen Field, Seattle"},
+        # Match 53: 24-Jun 21:00 EST → 25-Jun 08:00 WIB
+        {"match_type": "Grup A", "date": "2026-06-25", "time": "08:00", "home_team": "Ceko", "away_team": "Meksiko", "stadium": "Estadio Azteca, Mexico City"},
+        # Match 54: 24-Jun 21:00 EST → 25-Jun 08:00 WIB
+        {"match_type": "Grup A", "date": "2026-06-25", "time": "08:00", "home_team": "Afrika Selatan", "away_team": "Korea Selatan", "stadium": "Estadio BBVA, Monterrey"},
+        # Match 55: 25-Jun 16:00 EST → 26-Jun 03:00 WIB
+        {"match_type": "Grup E", "date": "2026-06-26", "time": "03:00", "home_team": "Curaçao", "away_team": "Pantai Gading", "stadium": "Lincoln Financial Field, Philadelphia"},
+        # Match 56: 25-Jun 16:00 EST → 26-Jun 03:00 WIB
+        {"match_type": "Grup E", "date": "2026-06-26", "time": "03:00", "home_team": "Ekuador", "away_team": "Jerman", "stadium": "MetLife Stadium, New York/NJ"},
+        # Match 57: 25-Jun 19:00 EST → 26-Jun 06:00 WIB
+        {"match_type": "Grup F", "date": "2026-06-26", "time": "06:00", "home_team": "Jepang", "away_team": "Swedia", "stadium": "AT&T Stadium, Dallas"},
+        # Match 58: 25-Jun 19:00 EST → 26-Jun 06:00 WIB
+        {"match_type": "Grup F", "date": "2026-06-26", "time": "06:00", "home_team": "Tunisia", "away_team": "Belanda", "stadium": "Arrowhead Stadium, Kansas City"},
+        # Match 59: 25-Jun 22:00 EST → 26-Jun 09:00 WIB
+        {"match_type": "Grup D", "date": "2026-06-26", "time": "09:00", "home_team": "Türkiye", "away_team": "Amerika Serikat", "stadium": "SoFi Stadium, Los Angeles"},
+        # Match 60: 25-Jun 22:00 EST → 26-Jun 09:00 WIB
+        {"match_type": "Grup D", "date": "2026-06-26", "time": "09:00", "home_team": "Paraguay", "away_team": "Australia", "stadium": "Levi's Stadium, San Francisco"},
+        # Match 61: 26-Jun 15:00 EST → 27-Jun 02:00 WIB
+        {"match_type": "Grup I", "date": "2026-06-27", "time": "02:00", "home_team": "Norwegia", "away_team": "Prancis", "stadium": "Gillette Stadium, Boston"},
+        # Match 62: 26-Jun 15:00 EST → 27-Jun 02:00 WIB
+        {"match_type": "Grup I", "date": "2026-06-27", "time": "02:00", "home_team": "Senegal", "away_team": "Irak", "stadium": "BMO Field, Toronto"},
+        # Match 63: 26-Jun 23:00 EST → 27-Jun 10:00 WIB
+        {"match_type": "Grup G", "date": "2026-06-27", "time": "10:00", "home_team": "Mesir", "away_team": "Iran", "stadium": "Lumen Field, Seattle"},
+        # Match 64: 26-Jun 23:00 EST → 27-Jun 10:00 WIB
+        {"match_type": "Grup G", "date": "2026-06-27", "time": "10:00", "home_team": "Selandia Baru", "away_team": "Belgia", "stadium": "BC Place, Vancouver"},
+        # Match 65: 26-Jun 20:00 EST → 27-Jun 07:00 WIB
+        {"match_type": "Grup H", "date": "2026-06-27", "time": "07:00", "home_team": "Tanjung Verde", "away_team": "Arab Saudi", "stadium": "NRG Stadium, Houston"},
+        # Match 66: 26-Jun 20:00 EST → 27-Jun 07:00 WIB
+        {"match_type": "Grup H", "date": "2026-06-27", "time": "07:00", "home_team": "Uruguay", "away_team": "Spanyol", "stadium": "Estadio Akron, Guadalajara"},
+        # Match 67: 27-Jun 17:00 EST → 28-Jun 04:00 WIB
+        {"match_type": "Grup L", "date": "2026-06-28", "time": "04:00", "home_team": "Panama", "away_team": "Inggris", "stadium": "MetLife Stadium, New York/NJ"},
+        # Match 68: 27-Jun 17:00 EST → 28-Jun 04:00 WIB
+        {"match_type": "Grup L", "date": "2026-06-28", "time": "04:00", "home_team": "Kroasia", "away_team": "Ghana", "stadium": "Lincoln Financial Field, Philadelphia"},
+        # Match 69: 27-Jun 22:00 EST → 28-Jun 09:00 WIB
+        {"match_type": "Grup J", "date": "2026-06-28", "time": "09:00", "home_team": "Aljazair", "away_team": "Austria", "stadium": "Arrowhead Stadium, Kansas City"},
+        # Match 70: 27-Jun 22:00 EST → 28-Jun 09:00 WIB
+        {"match_type": "Grup J", "date": "2026-06-28", "time": "09:00", "home_team": "Yordania", "away_team": "Argentina", "stadium": "AT&T Stadium, Dallas"},
+        # Match 71: 27-Jun 19:30 EST → 28-Jun 06:30 WIB
+        {"match_type": "Grup K", "date": "2026-06-28", "time": "06:30", "home_team": "Kolombia", "away_team": "Portugal", "stadium": "Hard Rock Stadium, Miami"},
+        # Match 72: 27-Jun 19:30 EST → 28-Jun 06:30 WIB
+        {"match_type": "Grup K", "date": "2026-06-28", "time": "06:30", "home_team": "DR Kongo", "away_team": "Uzbekistan", "stadium": "Mercedes-Benz Stadium, Atlanta"},
     ]
     
     fixtures_to_create = []
