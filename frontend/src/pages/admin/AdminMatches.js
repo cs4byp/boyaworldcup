@@ -279,7 +279,7 @@ export const AdminMatches = () => {
                   </td>
                   <td className="py-3 px-4 text-[#A0A0AB]">
                     <div>{new Date(fixture.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-                    <div className="text-xs">{fixture.time}</div>
+                    <div className="text-xs">{fixture.time} WIB</div>
                   </td>
                   <td className="py-3 px-4">
                     <span className={`text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-wider ${

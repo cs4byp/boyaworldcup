@@ -399,9 +399,9 @@ async def seed_worldcup(request: Request):
         "Estadio Akron, Guadalajara",
     ]
     
-    times = ["13:00", "16:00", "19:00", "22:00"]
+    times = ["23:00", "02:00", "05:00", "08:00"]
     
-    # Group stage: June 11 - June 27, 2026 (17 days for 72 matches)
+    # Group stage: June 11 - June 27, 2026 (17 days for 72 matches), times in WIB
     group_dates = [f"2026-06-{day:02d}" for day in range(11, 28)]
     
     fixtures_to_create = []
@@ -518,6 +518,13 @@ async def generate_knockout(request: Request):
             detail=f"Hanya {len(all_qualified)} tim lolos, butuh 32 tim untuk Round of 32"
         )
     
+    # Length guards: ensure we have enough teams in each pool
+    if len(winners) < 12 or len(runners_up) < 12 or len(best_thirds) < 8:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Data tidak lengkap: winners={len(winners)}, runners_up={len(runners_up)}, best_thirds={len(best_thirds)}. Butuh 12+12+8."
+        )
+    
     # Pairing: winners face third-place / runner-up
     # Simple pairing for 16 matches
     pairings = [
@@ -539,9 +546,9 @@ async def generate_knockout(request: Request):
         (winners[10], winners[11]),
     ]
     
-    # Round of 32 dates: June 28 - July 3, 2026
+    # Round of 32 dates: June 28 - July 3, 2026, times in WIB
     r32_dates = ["2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03"]
-    times = ["13:00", "16:00", "19:00", "22:00"]
+    times = ["23:00", "02:00", "05:00", "08:00"]
     stadiums = [
         "MetLife Stadium, New York", "SoFi Stadium, Los Angeles", "AT&T Stadium, Dallas",
         "Mercedes-Benz Stadium, Atlanta", "Lumen Field, Seattle", "Estadio Azteca, Meksiko",
@@ -574,6 +581,122 @@ async def generate_knockout(request: Request):
         "matches_created": len(fixtures_to_create),
         "qualified_teams": len(all_qualified)
     }
+
+
+@api_router.post("/admin/generate-next-round")
+async def generate_next_round(request: Request):
+    user = await get_current_user(request)
+    if user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Progression: prev_round -> next_round, expected_match_count
+    progression = [
+        ("32 Besar", "16 Besar", 8, ["2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07"]),
+        ("16 Besar", "Perempat Final", 4, ["2026-07-09", "2026-07-10", "2026-07-11"]),
+        ("Perempat Final", "Semi Final", 2, ["2026-07-14", "2026-07-15"]),
+        ("Semi Final", "Final", 1, ["2026-07-19"]),
+    ]
+    
+    times = ["23:00", "02:00", "05:00", "08:00"]
+    stadiums = [
+        "MetLife Stadium, New York", "SoFi Stadium, Los Angeles",
+        "AT&T Stadium, Dallas", "Mercedes-Benz Stadium, Atlanta",
+        "Lumen Field, Seattle", "BC Place, Vancouver",
+        "Hard Rock Stadium, Miami", "Lincoln Financial Field, Philadelphia",
+    ]
+    
+    for prev_round, next_round, expected_count, dates in progression:
+        # Check if next_round already exists
+        next_existing = await db.fixtures.count_documents({"match_type": next_round})
+        if next_existing > 0:
+            continue
+        
+        prev_matches = await db.fixtures.find({"match_type": prev_round}, {"_id": 0}).to_list(100)
+        if not prev_matches:
+            continue
+        
+        unfinished = [m for m in prev_matches if m["status"] != "finished"]
+        if unfinished:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Masih ada {len(unfinished)} match {prev_round} yang belum selesai"
+            )
+        
+        if len(prev_matches) != expected_count * 2:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Butuh {expected_count * 2} match {prev_round}, hanya ada {len(prev_matches)}"
+            )
+        
+        # Determine winners and losers
+        winners = []
+        losers = []
+        for m in prev_matches:
+            hs = m.get("home_score") or 0
+            asc = m.get("away_score") or 0
+            if hs > asc:
+                winners.append(m["home_team"])
+                losers.append(m["away_team"])
+            elif asc > hs:
+                winners.append(m["away_team"])
+                losers.append(m["home_team"])
+            else:
+                # Draw should not happen in knockout; default home wins
+                winners.append(m["home_team"])
+                losers.append(m["away_team"])
+        
+        if len(winners) < expected_count * 2:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Tidak cukup pemenang untuk {next_round}"
+            )
+        
+        # Pair winners
+        fixtures_to_create = []
+        for i in range(0, expected_count * 2, 2):
+            fixtures_to_create.append({
+                "id": str(ObjectId()),
+                "match_type": next_round,
+                "date": dates[(i // 2) % len(dates)],
+                "time": times[(i // 2) % len(times)],
+                "home_team": winners[i],
+                "away_team": winners[i + 1],
+                "stadium": stadiums[(i // 2) % len(stadiums)],
+                "status": "scheduled",
+                "home_score": None,
+                "away_score": None
+            })
+        
+        # If generating Final, also generate Perebutan Juara 3 from Semi Final losers
+        if next_round == "Final" and len(losers) >= 2:
+            existing_third = await db.fixtures.count_documents({"match_type": "Perebutan Juara 3"})
+            if existing_third == 0:
+                fixtures_to_create.append({
+                    "id": str(ObjectId()),
+                    "match_type": "Perebutan Juara 3",
+                    "date": "2026-07-18",
+                    "time": "05:00",
+                    "home_team": losers[0],
+                    "away_team": losers[1],
+                    "stadium": "MetLife Stadium, New York",
+                    "status": "scheduled",
+                    "home_score": None,
+                    "away_score": None
+                })
+        
+        if fixtures_to_create:
+            await db.fixtures.insert_many(fixtures_to_create)
+        
+        return {
+            "message": f"Berhasil generate {next_round}",
+            "next_round": next_round,
+            "matches_created": len(fixtures_to_create)
+        }
+    
+    raise HTTPException(
+        status_code=400,
+        detail="Tidak ada round berikutnya yang bisa di-generate. Pastikan round sebelumnya sudah selesai dan round berikutnya belum dibuat."
+    )
 
 
 app.include_router(api_router)

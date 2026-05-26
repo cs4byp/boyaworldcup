@@ -95,7 +95,7 @@ export const Home = () => {
                         <span className="text-[10px] sm:text-xs uppercase tracking-wider text-[#39FF14] font-bold bg-[#39FF14]/10 px-2 py-1 rounded-sm">
                           {fixture.match_type}
                         </span>
-                        <span className="text-sm font-bold text-white">{fixture.time}</span>
+                        <span className="text-sm font-bold text-white">{fixture.time} WIB</span>
                       </div>
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex-1">

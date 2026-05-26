@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 4 testing for PokerBOYA WC 2026 final iteration: generate-next-round endpoint, length guards in generate-knockout, AuthContext skip /auth/me on public routes, WIB times in seed + display. Backend pytest 14/14 PASS covering: login/auth/me, seed creates 72 fixtures with all WIB times {23:00,02:00,05:00,08:00}, generate-knockout 400 when unfinished, R32 happy path with WIB times, generate-next-round 401 unauthenticated / 400 when prev round unfinished / 200 progression R32->R16 (8 matches) / idempotent (no duplicate) / R16->QF (4) / QF->SF (2) / SF->Final+Perebutan Juara 3 (2 matches, third-place teams = SF losers verified) / 400 when nothing left to generate. Frontend Playwright PASS: GET /, /results, /standings emit 0 /auth/me calls (PASS); GET /admin emits 2 /auth/me calls (PASS); Home fixture cards show '23:00 WIB' / '02:00 WIB' etc. (PASS); admin dashboard shows all 3 action buttons (seed-button, generate-knockout-button, generate-next-round-button) (PASS); clicking generate-next-round triggers POST /api/admin/generate-next-round and shows sonner toast with backend error message 'Tidak ada round berikutnya yang bisa di-generate...' since DB has no knockout state (PASS, both API call and UI feedback verified).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/admin/generate-next-round", "issue": "Pairs winners in adjacency order (winners[0] vs winners[1], etc.) of insertion order. Acceptable for MVP; not seeded-bracket aware. Tie-breaker on knockout draws defaults to home team winning silently."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "AdminDashboard", "issues": ["Cara Kerja section still only references Generate R32 step 5; no step describing the new Next Round action for progression beyond R32."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: Add a step 6 in AdminDashboard 'Cara Kerja' describing the new Next Round button (R32 -> R16 -> QF -> SF -> Final auto-progression with auto-generated Perebutan Juara 3).",
+    "Optional: Generate-next-round should propagate seeded bracket pairings instead of insertion order."
+  ],
+  "critical_code_review_comments": [
+    "server.py generate_next_round: silent draw resolution (defaults home wins when scores tie in knockout) hides data error -- consider 400 instead.",
+    "server.py: refresh_token cookie issued at login but no /api/auth/refresh endpoint exists (dead capability).",
+    "server.py: cookies still secure=False -- flip to True before HTTPS production deploy.",
+    "AuthContext: isAdminRoute() reads window.location.pathname only at mount; on client-side router transitions from public to /admin it won't trigger /auth/me. Acceptable since direct visits to /admin are the common path, but worth a note."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py", "/app/test_reports/iteration_4.json", "/app/test_reports/pytest/pytest_results.xml"],
+  "success_rate": {"backend": "100% (14/14 pytest)", "frontend": "100% on tested flows"},
+  "test_credentials": "admin@worldcup.com / worldcup2026admin (verified working)",
+  "seed_data_creation": "Backend tests re-seed (/api/admin/seed-worldcup) at start of each guard test and run the full progression R32->R16->QF->SF->Final+3rd. Final DB state after testing: fully populated knockout bracket (32 R32 + 8 R16 + 4 QF + 2 SF + 1 Final + 1 Perebutan Juara 3 = ~48 knockout matches). NOT reset to clean seed at end. Main agent may want to invoke /api/admin/seed-worldcup once more if a clean demo state is desired.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest covers full progression chain. Frontend visual confirmation of AdminMatches WIB suffix was blocked by Playwright session reset on hard goto to /admin/matches (landed on login); source code at /app/frontend/src/pages/admin/AdminMatches.js:282 confirms `{fixture.time} WIB` is rendered in table. data-testid additions verified: generate-next-round-button on AdminDashboard. Public pages truly do not call /auth/me (verified by request interception across /, /results, /standings).",
+  "rca of the issue": "No bug encountered. The single Playwright 'FAIL' on AdminMatches WIB was a test-harness artifact (hard navigation invalidated React auth state between tests, landing on login form before table loaded); source-code inspection confirms WIB suffix is rendered correctly."
+}

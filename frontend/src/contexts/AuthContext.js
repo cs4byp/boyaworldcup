@@ -15,19 +15,36 @@ export function formatApiErrorDetail(detail) {
   return String(detail);
 }
 
+const isAdminRoute = () => {
+  return typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    checkAuth();
+    // Only check auth on admin routes to avoid noisy 401s on public pages
+    if (isAdminRoute()) {
+      checkAuth();
+    } else {
+      setUser(false);
+      setLoading(false);
+    }
   }, []);
 
   const checkAuth = async () => {
     try {
-      const { data } = await axios.get(`${API}/auth/me`, { withCredentials: true });
-      setUser(data);
-    } catch (error) {
+      const { data } = await axios.get(`${API}/auth/me`, {
+        withCredentials: true,
+        validateStatus: (status) => status < 500
+      });
+      if (data && data.id) {
+        setUser(data);
+      } else {
+        setUser(false);
+      }
+    } catch (_error) {
       setUser(false);
     } finally {
       setLoading(false);
