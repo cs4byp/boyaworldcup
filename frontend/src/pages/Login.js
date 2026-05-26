@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Trophy, Lock, Mail } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -34,10 +34,10 @@ export const Login = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
-            <Trophy className="w-16 h-16 text-[#39FF14]" />
+            <img src="/pokerboya-logo.png" alt="PokerBoya" className="h-20 w-auto" />
           </div>
           <h1 className="text-4xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed'] mb-2">
-            Admin Login
+            POKERBOYA ADMIN
           </h1>
           <p className="text-[#A0A0AB]">Masuk untuk mengelola data Piala Dunia</p>
         </div>

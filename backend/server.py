@@ -193,6 +193,19 @@ async def create_fixture(fixture: FixtureCreate, request: Request):
     if user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Not authorized")
     
+    # Validate date format (YYYY-MM-DD)
+    try:
+        from datetime import datetime as dt
+        dt.strptime(fixture.date, "%Y-%m-%d")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
+    
+    # Validate time format (HH:MM)
+    try:
+        dt.strptime(fixture.time, "%H:%M")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid time format. Use HH:MM")
+    
     fixture_dict = fixture.model_dump()
     fixture_dict["id"] = str(ObjectId())
     fixture_dict["home_score"] = None
@@ -205,6 +218,19 @@ async def update_fixture(fixture_id: str, fixture: FixtureCreate, request: Reque
     user = await get_current_user(request)
     if user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Validate date format (YYYY-MM-DD)
+    try:
+        from datetime import datetime as dt
+        dt.strptime(fixture.date, "%Y-%m-%d")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
+    
+    # Validate time format (HH:MM)
+    try:
+        dt.strptime(fixture.time, "%H:%M")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid time format. Use HH:MM")
     
     fixture_dict = fixture.model_dump()
     result = await db.fixtures.update_one({"id": fixture_id}, {"$set": fixture_dict})
@@ -230,6 +256,9 @@ async def create_result(result: ResultCreate, request: Request):
     user = await get_current_user(request)
     if user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Not authorized")
+    
+    if result.home_score < 0 or result.away_score < 0:
+        raise HTTPException(status_code=400, detail="Scores cannot be negative")
     
     fixture = await db.fixtures.find_one({"id": result.fixture_id})
     if not fixture:

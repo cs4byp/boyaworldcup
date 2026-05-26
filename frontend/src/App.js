@@ -8,7 +8,6 @@ import { Home } from "./pages/Home";
 import { Results } from "./pages/Results";
 import { Standings } from "./pages/Standings";
 import { Knockout } from "./pages/Knockout";
-import { Login } from "./pages/Login";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import { AdminMatches } from "./pages/admin/AdminMatches";
@@ -24,7 +23,6 @@ function App() {
           <Route path="/results" element={<Results />} />
           <Route path="/standings" element={<Standings />} />
           <Route path="/knockout" element={<Knockout />} />
-          <Route path="/login" element={<Login />} />
           <Route
             path="/admin"
             element={

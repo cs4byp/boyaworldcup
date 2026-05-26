@@ -70,7 +70,7 @@ export const AdminDashboard = () => {
 
       <div className="mt-12 bg-[#12121A] border border-white/10 rounded-sm p-8">
         <h2 className="text-2xl font-bold uppercase tracking-tight text-white font-['Barlow_Condensed'] mb-4">
-          Selamat Datang di Admin Panel
+          Selamat Datang di POKERBOYA Admin Panel
         </h2>
         <p className="text-[#A0A0AB] mb-4">
           Gunakan menu di sebelah kiri untuk mengelola data Piala Dunia 2026:

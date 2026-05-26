@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Trophy, Calendar, Award, Target, BarChart3, LogOut } from 'lucide-react';
+import { Calendar, Award, Target, BarChart3, LogOut } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
 export const AdminLayout = () => {
@@ -11,7 +11,7 @@ export const AdminLayout = () => {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate('/admin');
   };
 
   const menuItems = [
@@ -26,10 +26,10 @@ export const AdminLayout = () => {
       <aside className="w-64 bg-[#0A0A0A] border-r border-white/10 flex flex-col">
         <div className="p-6 border-b border-white/10">
           <Link to="/admin" className="flex items-center space-x-3">
-            <Trophy className="w-8 h-8 text-[#39FF14]" />
+            <img src="/pokerboya-logo.png" alt="PokerBoya" className="h-10 w-auto" />
             <div>
               <h1 className="text-xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed']">
-                WC26 Admin
+                POKERBOYA
               </h1>
               <p className="text-xs text-[#A0A0AB]">{user?.email}</p>
             </div>

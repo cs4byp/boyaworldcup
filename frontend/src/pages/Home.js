@@ -45,7 +45,7 @@ export const Home = () => {
         <div className="hero-overlay">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <h1 className="text-5xl sm:text-6xl font-[900] uppercase tracking-tighter leading-none text-white font-['Barlow_Condensed'] mb-4">
-              FIFA WORLD CUP 2026
+              POKERBOYA WORLD CUP 2026
             </h1>
             <p className="text-lg text-[#A0A0AB] max-w-2xl">Track jadwal, hasil, dan klasemen Piala Dunia 2026</p>
           </div>

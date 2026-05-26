@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Trophy } from 'lucide-react';
 
 export const Header = () => {
   const location = useLocation();
@@ -16,17 +15,10 @@ export const Header = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between py-4">
           <Link to="/" className="flex items-center space-x-3" data-testid="logo-link">
-            <Trophy className="w-8 h-8 text-[#39FF14]" />
+            <img src="/pokerboya-logo.png" alt="PokerBoya" className="h-12 sm:h-14 w-auto" />
             <h1 className="text-2xl sm:text-3xl font-[900] uppercase tracking-tighter text-white font-['Barlow_Condensed']">
-              WC26 TRACKER
+              POKERBOYA
             </h1>
-          </Link>
-          <Link
-            to="/login"
-            className="text-sm font-bold uppercase tracking-tight text-[#A0A0AB] hover:text-white transition-colors"
-            data-testid="login-link"
-          >
-            Admin
           </Link>
         </div>
         <nav className="flex space-x-8 border-b border-white/10 w-full overflow-x-auto hide-scrollbar pb-0">
