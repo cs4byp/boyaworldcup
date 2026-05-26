@@ -25,8 +25,8 @@ api_router = APIRouter(prefix="/api")
 
 JWT_ALGORITHM = "HS256"
 
-GROUP_TYPES = ["Grup A", "Grup B", "Grup C", "Grup D", "Grup E", "Grup F", "Grup G", "Grup H"]
-KNOCKOUT_TYPES = ["16 Besar", "Perempat Final", "Semi Final", "Perebutan Juara 3", "Final"]
+GROUP_TYPES = ["Grup A", "Grup B", "Grup C", "Grup D", "Grup E", "Grup F", "Grup G", "Grup H", "Grup I", "Grup J", "Grup K", "Grup L"]
+KNOCKOUT_TYPES = ["32 Besar", "16 Besar", "Perempat Final", "Semi Final", "Perebutan Juara 3", "Final"]
 KNOCKOUT_ORDER = {t: i for i, t in enumerate(KNOCKOUT_TYPES)}
 
 def get_jwt_secret() -> str:
@@ -364,19 +364,24 @@ async def seed_worldcup(request: Request):
     await db.fixtures.delete_many({})
     await db.standings.delete_many({})
     
+    # FIFA World Cup 2026 official draw (12 groups, 48 teams)
     groups = {
-        "A": ["Indonesia", "Brazil", "Belgia", "Maroko"],
-        "B": ["Argentina", "Meksiko", "Polandia", "Arab Saudi"],
-        "C": ["Prancis", "Denmark", "Tunisia", "Australia"],
-        "D": ["Inggris", "Iran", "Amerika Serikat", "Wales"],
-        "E": ["Spanyol", "Jerman", "Jepang", "Kosta Rika"],
-        "F": ["Belanda", "Senegal", "Ekuador", "Qatar"],
-        "G": ["Portugal", "Korea Selatan", "Uruguay", "Ghana"],
-        "H": ["Kroasia", "Italia", "Kanada", "Kamerun"],
+        "A": ["Meksiko", "Afrika Selatan", "Korea Selatan", "Ceko"],
+        "B": ["Kanada", "Bosnia", "Qatar", "Swiss"],
+        "C": ["Brazil", "Maroko", "Haiti", "Skotlandia"],
+        "D": ["Amerika Serikat", "Paraguay", "Australia", "Bolivia"],
+        "E": ["Jerman", "Curaçao", "Pantai Gading", "Ekuador"],
+        "F": ["Belanda", "Jepang", "Ukraina", "Tunisia"],
+        "G": ["Belgia", "Mesir", "Iran", "Selandia Baru"],
+        "H": ["Spanyol", "Tanjung Verde", "Arab Saudi", "Uruguay"],
+        "I": ["Prancis", "Senegal", "DR Kongo", "Norwegia"],
+        "J": ["Argentina", "Aljazair", "Austria", "Yordania"],
+        "K": ["Portugal", "Italia", "Uzbekistan", "Kolombia"],
+        "L": ["Inggris", "Kroasia", "Ghana", "Panama"],
     }
     
     stadiums = [
-        "MetLife Stadium, New York",
+        "MetLife Stadium, New York/New Jersey",
         "SoFi Stadium, Los Angeles",
         "AT&T Stadium, Dallas",
         "Mercedes-Benz Stadium, Atlanta",
@@ -386,43 +391,54 @@ async def seed_worldcup(request: Request):
         "BMO Field, Toronto",
         "Hard Rock Stadium, Miami",
         "Lincoln Financial Field, Philadelphia",
+        "Levi's Stadium, San Francisco",
+        "Arrowhead Stadium, Kansas City",
+        "Gillette Stadium, Boston",
+        "NRG Stadium, Houston",
+        "Estadio BBVA, Monterrey",
+        "Estadio Akron, Guadalajara",
     ]
     
-    times = ["16:00", "19:00", "22:00", "01:00"]
+    times = ["13:00", "16:00", "19:00", "22:00"]
     
-    # Match days: 3 rounds per group, spread across 12 days (June 11-22, 2026)
-    # Round 1 days: June 11-14, Round 2: June 15-18, Round 3: June 19-22
-    round_dates = {
-        1: ["2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14"],
-        2: ["2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18"],
-        3: ["2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22"],
-    }
+    # Group stage: June 11 - June 27, 2026 (17 days for 72 matches)
+    group_dates = [f"2026-06-{day:02d}" for day in range(11, 28)]
     
     fixtures_to_create = []
+    standings_to_create = []
     stadium_idx = 0
+    date_idx = 0
     
-    group_letters = list(groups.keys())
     for g_idx, (group_letter, teams) in enumerate(groups.items()):
+        # Standings: create empty entry for each team
+        for team in teams:
+            standings_to_create.append({
+                "id": str(ObjectId()),
+                "group": group_letter,
+                "team": team,
+                "played": 0, "won": 0, "draw": 0, "lost": 0,
+                "goals_for": 0, "goals_against": 0, "goal_diff": 0, "points": 0
+            })
+        
         # 3 matchdays, each with 2 matches
         matchdays = [
             [(teams[0], teams[1]), (teams[2], teams[3])],  # Round 1
-            [(teams[0], teams[2]), (teams[1], teams[3])],  # Round 2
-            [(teams[0], teams[3]), (teams[1], teams[2])],  # Round 3
+            [(teams[0], teams[2]), (teams[3], teams[1])],  # Round 2
+            [(teams[3], teams[0]), (teams[1], teams[2])],  # Round 3
         ]
         
-        for round_num, pairs in enumerate(matchdays, 1):
-            dates = round_dates[round_num]
-            for match_idx, (home, away) in enumerate(pairs):
-                # Distribute matches across days
-                day = dates[(g_idx + match_idx) % len(dates)]
-                time = times[(g_idx + match_idx + round_num) % len(times)]
+        for round_num, pairs in enumerate(matchdays):
+            for home, away in pairs:
+                date = group_dates[date_idx % len(group_dates)]
+                time = times[date_idx % len(times)]
                 stadium = stadiums[stadium_idx % len(stadiums)]
                 stadium_idx += 1
+                date_idx += 1
                 
                 fixtures_to_create.append({
                     "id": str(ObjectId()),
                     "match_type": f"Grup {group_letter}",
-                    "date": day,
+                    "date": date,
                     "time": time,
                     "home_team": home,
                     "away_team": away,
@@ -434,12 +450,129 @@ async def seed_worldcup(request: Request):
     
     if fixtures_to_create:
         await db.fixtures.insert_many(fixtures_to_create)
+    if standings_to_create:
+        await db.standings.insert_many(standings_to_create)
     
     return {
-        "message": "Data Piala Dunia 2026 berhasil di-seed",
+        "message": "Data resmi FIFA World Cup 2026 berhasil di-seed",
         "fixtures_created": len(fixtures_to_create),
         "groups": len(groups),
         "teams": sum(len(t) for t in groups.values())
+    }
+
+
+@api_router.post("/admin/generate-knockout")
+async def generate_knockout(request: Request):
+    user = await get_current_user(request)
+    if user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Check that all group stage matches are finished
+    group_fixtures = await db.fixtures.find({"match_type": {"$in": GROUP_TYPES}}).to_list(1000)
+    if not group_fixtures:
+        raise HTTPException(status_code=400, detail="Belum ada pertandingan fase grup")
+    
+    unfinished = [f for f in group_fixtures if f["status"] != "finished"]
+    if unfinished:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Masih ada {len(unfinished)} pertandingan grup yang belum selesai"
+        )
+    
+    # Clear existing Round of 32 fixtures
+    await db.fixtures.delete_many({"match_type": "32 Besar"})
+    
+    # Get standings grouped
+    standings = await db.standings.find({}, {"_id": 0}).to_list(1000)
+    by_group = {}
+    for s in standings:
+        by_group.setdefault(s["group"], []).append(s)
+    
+    for g in by_group:
+        by_group[g].sort(key=lambda x: (-x["points"], -x["goal_diff"], -x["goals_for"], x["team"]))
+    
+    # Top 2 from each group (24 teams) + best 8 third places
+    winners = []      # 1st place teams
+    runners_up = []   # 2nd place teams
+    third_places = []
+    
+    for group_letter in sorted(by_group.keys()):
+        teams = by_group[group_letter]
+        if len(teams) >= 1:
+            winners.append({"team": teams[0]["team"], "group": group_letter, "rank": 1, "pts": teams[0]["points"], "gd": teams[0]["goal_diff"]})
+        if len(teams) >= 2:
+            runners_up.append({"team": teams[1]["team"], "group": group_letter, "rank": 2, "pts": teams[1]["points"], "gd": teams[1]["goal_diff"]})
+        if len(teams) >= 3:
+            third_places.append({"team": teams[2]["team"], "group": group_letter, "rank": 3, "pts": teams[2]["points"], "gd": teams[2]["goal_diff"]})
+    
+    # Best 8 third places
+    third_places.sort(key=lambda x: (-x["pts"], -x["gd"]))
+    best_thirds = third_places[:8]
+    
+    # All 32 qualified teams
+    all_qualified = winners + runners_up + best_thirds
+    
+    if len(all_qualified) < 32:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Hanya {len(all_qualified)} tim lolos, butuh 32 tim untuk Round of 32"
+        )
+    
+    # Pairing: winners face third-place / runner-up
+    # Simple pairing for 16 matches
+    pairings = [
+        (winners[0], best_thirds[0]),
+        (runners_up[0], runners_up[1]),
+        (winners[2], best_thirds[2]),
+        (runners_up[2], runners_up[3]),
+        (winners[4], best_thirds[4]),
+        (runners_up[4], runners_up[5]),
+        (winners[6], best_thirds[6]),
+        (runners_up[6], runners_up[7]),
+        (winners[1], best_thirds[1]),
+        (runners_up[8], runners_up[9]),
+        (winners[3], best_thirds[3]),
+        (runners_up[10], runners_up[11]),
+        (winners[5], best_thirds[5]),
+        (winners[8], winners[9]),
+        (winners[7], best_thirds[7]),
+        (winners[10], winners[11]),
+    ]
+    
+    # Round of 32 dates: June 28 - July 3, 2026
+    r32_dates = ["2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03"]
+    times = ["13:00", "16:00", "19:00", "22:00"]
+    stadiums = [
+        "MetLife Stadium, New York", "SoFi Stadium, Los Angeles", "AT&T Stadium, Dallas",
+        "Mercedes-Benz Stadium, Atlanta", "Lumen Field, Seattle", "Estadio Azteca, Meksiko",
+        "BC Place, Vancouver", "BMO Field, Toronto", "Hard Rock Stadium, Miami",
+        "Lincoln Financial Field, Philadelphia", "Levi's Stadium, San Francisco",
+        "Arrowhead Stadium, Kansas City", "Gillette Stadium, Boston", "NRG Stadium, Houston",
+        "Estadio BBVA, Monterrey", "Estadio Akron, Guadalajara",
+    ]
+    
+    fixtures_to_create = []
+    for i, (t1, t2) in enumerate(pairings):
+        fixtures_to_create.append({
+            "id": str(ObjectId()),
+            "match_type": "32 Besar",
+            "date": r32_dates[i % len(r32_dates)],
+            "time": times[i % len(times)],
+            "home_team": t1["team"],
+            "away_team": t2["team"],
+            "stadium": stadiums[i % len(stadiums)],
+            "status": "scheduled",
+            "home_score": None,
+            "away_score": None
+        })
+    
+    if fixtures_to_create:
+        await db.fixtures.insert_many(fixtures_to_create)
+    
+    return {
+        "message": "Round of 32 berhasil di-generate dari top 2 setiap grup + 8 peringkat 3 terbaik",
+        "matches_created": len(fixtures_to_create),
+        "qualified_teams": len(all_qualified)
     }
 
 

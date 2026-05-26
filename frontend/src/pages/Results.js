@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Header } from '../components/Header';
 import { TeamFlag } from '../components/TeamFlag';
-import { Trophy } from 'lucide-react';
+import { Trophy, Clock } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -42,8 +42,19 @@ export const Results = () => {
             <div className="text-[#39FF14] text-lg font-bold uppercase">Loading...</div>
           </div>
         ) : results.length === 0 ? (
-          <div className="text-center py-12 bg-[#12121A] border border-white/10 rounded-sm">
-            <p className="text-[#A0A0AB] text-lg">Belum ada hasil pertandingan</p>
+          <div className="bg-gradient-to-br from-[#12121A] to-[#1C1C26] border border-[#39FF14]/20 rounded-sm p-8 sm:p-16 text-center">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-[#39FF14]/10 rounded-full mb-6">
+              <Clock className="w-10 h-10 text-[#39FF14]" />
+            </div>
+            <div className="inline-block mb-4 px-4 py-1 border border-[#39FF14]/50 rounded-sm bg-[#39FF14]/10">
+              <span className="text-[#39FF14] text-xs uppercase tracking-[0.3em] font-bold">Coming Soon</span>
+            </div>
+            <h3 className="font-hero text-3xl sm:text-5xl text-white mb-4">
+              BELUM ADA HASIL
+            </h3>
+            <p className="text-[#A0A0AB] max-w-md mx-auto text-sm sm:text-base">
+              Piala Dunia 2026 akan dimulai pada <span className="text-white font-bold">11 Juni 2026</span>. Hasil pertandingan akan tampil di sini setelah pertandingan selesai.
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 3 testing for PokerBOYA WC 2026 - 12-group/72-fixture schema with new Generate Knockout endpoint. Backend pytest: 18/18 passed including auth, seed creates 72 fixtures across 12 groups (A-L) with 48 real WC2026 teams (Meksiko, Brazil, Argentina, Inggris, Belanda, etc.) and 48 zeroed standings, dates fall within 11-27 Jun 2026, fixture validation accepts Grup L and 32 Besar but rejects Grup M, generate-knockout returns 400 until all 72 group matches finished, after finishing all 72 produces exactly 16 R32 matches with 32 unique qualified teams, scoring on R32 match cascades to /api/results and /api/knockout. Frontend e2e (Playwright): Public Standings renders all 12 group tables (data-testid group-A..group-L); Results shows BELUM ADA HASIL Coming Soon empty state with 11 Juni 2026 copy; Knockout shows FASE GUGUR BELUM DIMULAI with all 6 round badges; Admin login via /admin renders Login, after auth dashboard shows 4 stat cards (72/0/48/0), SEED DATA + GENERATE R32 buttons in 2-column grid; Admin Matches form Tambah->open dialog reveals match-type combobox with all 18 options (12 groups + 6 knockout types incl. 32 Besar); Mobile (390px) admin shows mobile-menu-toggle button.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/admin/seed-worldcup", "issue": "Destructive: wipes existing fixtures/standings without confirmation flag (warned in UI Cara Kerja text only)."},
+      {"endpoint": "/api/admin/generate-knockout", "issue": "Pairings array uses hardcoded indices (winners[0]..winners[11], runners_up[10..11]) which assumes exactly 12 winners and 12 runners-up - will IndexError if any group has <2 teams. Acceptable for current 12-group schema but brittle."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "AdminDashboard - Cara Kerja section", "issues": ["Stale copy: 'Pilih jenis: Grup A-H atau 16 Besar, Perempat/Semi/Final' - should read 'Grup A-L atau 32 Besar/16 Besar/...' to match new 12-group + R32 schema."]},
+      {"screen": "Public pages on load", "issues": ["AuthContext calls /api/auth/me on every public page load and emits 401 in console (not user-visible)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Update AdminDashboard 'Cara Kerja' copy to reference 12 groups (A-L) and 32 Besar (the new first knockout round).",
+    "Optional: guard generate-knockout pairings against groups with <2 finished teams or <8 viable third-place rankings to avoid IndexError on partial seeds.",
+    "Optional: skip /api/auth/me call on public routes (only invoke on /admin/*) to silence 401 console noise."
+  ],
+  "critical_code_review_comments": [
+    "server.py generate_knockout uses hardcoded pairing indices up to winners[11]/runners_up[11]/best_thirds[7]; safe under current 12-group seed but will crash if upstream data is partial. Add length checks before pairings construction.",
+    "server.py refresh_token cookie is set on /auth/login but no /api/auth/refresh endpoint exists - dead capability.",
+    "server.py recalculate_group_standings still delete-then-insert per finished match (now O(48) instead of O(32)) - acceptable for MVP but could be a partial $set.",
+    "Cookies still secure=False - must flip to True before production deployment on HTTPS."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py", "/app/test_reports/iteration_3.json", "/app/test_reports/pytest/pytest_results.xml"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin@worldcup.com / worldcup2026admin (verified working)",
+  "seed_data_creation": "POST /api/admin/seed-worldcup invoked multiple times during testing. After the generate-knockout flow test, DB was re-seeded to fresh state (72 scheduled fixtures, 48 zeroed standings, 0 results, 0 knockout) before frontend testing. Current DB state at finish: fresh-seed (72 fixtures, 48 standings, 0 finished, 0 knockout).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest covers full new schema: 12 groups, 72 fixtures, generate-knockout 400 + happy path + R32 score cascade. Public URL: https://cup-central-8.preview.emergentagent.com. Login is rendered inline by ProtectedRoute when visiting /admin while unauthenticated (there is NO /login route). data-testid in use: login-email-input, login-password-input, login-submit-button, group-A-table..group-L-table, seed-button, generate-knockout-button, mobile-menu-toggle, admin-logout-button. The 'Cara Kerja' help text on AdminDashboard still references the old 8-group schema and needs updating.",
+  "rca of the issue": "No bug found. Minor copy drift in AdminDashboard Cara Kerja section is the only actionable item."
+}

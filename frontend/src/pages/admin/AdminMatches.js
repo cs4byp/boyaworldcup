@@ -12,8 +12,8 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const MATCH_TYPES = [
-  { group: 'Fase Grup', items: ['Grup A', 'Grup B', 'Grup C', 'Grup D', 'Grup E', 'Grup F', 'Grup G', 'Grup H'] },
-  { group: 'Fase Knockout', items: ['16 Besar', 'Perempat Final', 'Semi Final', 'Perebutan Juara 3', 'Final'] }
+  { group: 'Fase Grup', items: ['Grup A', 'Grup B', 'Grup C', 'Grup D', 'Grup E', 'Grup F', 'Grup G', 'Grup H', 'Grup I', 'Grup J', 'Grup K', 'Grup L'] },
+  { group: 'Fase Knockout', items: ['32 Besar', '16 Besar', 'Perempat Final', 'Semi Final', 'Perebutan Juara 3', 'Final'] }
 ];
 
 const emptyForm = {

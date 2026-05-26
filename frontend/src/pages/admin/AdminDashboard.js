@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { BarChart3, Calendar, Award, Target, Database, Loader2 } from 'lucide-react';
+import { BarChart3, Calendar, Award, Target, Database, Loader2, Zap } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
 
@@ -15,6 +15,7 @@ export const AdminDashboard = () => {
     knockout: 0
   });
   const [seeding, setSeeding] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     fetchStats();
@@ -39,7 +40,7 @@ export const AdminDashboard = () => {
   };
 
   const handleSeed = async () => {
-    if (!window.confirm('Ini akan menghapus SEMUA data fixtures & standings yang ada, lalu mengisi dengan 48 pertandingan grup Piala Dunia 2026. Lanjutkan?')) {
+    if (!window.confirm('Ini akan menghapus SEMUA data fixtures & standings yang ada, lalu mengisi dengan 72 pertandingan grup FIFA World Cup 2026 (12 grup × 48 tim). Lanjutkan?')) {
       return;
     }
     setSeeding(true);
@@ -51,6 +52,22 @@ export const AdminDashboard = () => {
       toast.error('Gagal seed data: ' + (error.response?.data?.detail || error.message));
     } finally {
       setSeeding(false);
+    }
+  };
+
+  const handleGenerateKnockout = async () => {
+    if (!window.confirm('Generate Round of 32 dari top 2 setiap grup + 8 peringkat 3 terbaik. Pastikan semua fase grup sudah selesai. Lanjutkan?')) {
+      return;
+    }
+    setGenerating(true);
+    try {
+      const { data } = await axios.post(`${API}/admin/generate-knockout`, {}, { withCredentials: true });
+      toast.success(`Berhasil! ${data.matches_created} pertandingan Round of 32 dibuat.`);
+      fetchStats();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || error.message);
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -87,36 +104,72 @@ export const AdminDashboard = () => {
         })}
       </div>
 
-      <div className="mt-8 sm:mt-12 bg-gradient-to-br from-[#12121A] to-[#1C1C26] border border-[#39FF14]/30 rounded-sm p-6 sm:p-8">
-        <div className="flex items-start space-x-4">
-          <div className="bg-[#39FF14]/10 p-3 rounded-sm flex-shrink-0">
-            <Database className="w-6 h-6 text-[#39FF14]" />
+      <div className="mt-8 sm:mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-gradient-to-br from-[#12121A] to-[#1C1C26] border border-[#39FF14]/30 rounded-sm p-6 sm:p-8">
+          <div className="flex items-start space-x-4">
+            <div className="bg-[#39FF14]/10 p-3 rounded-sm flex-shrink-0">
+              <Database className="w-6 h-6 text-[#39FF14]" />
+            </div>
+            <div className="flex-1">
+              <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white font-['Barlow_Condensed'] mb-2">
+                Seed Data WC 2026
+              </h2>
+              <p className="text-sm text-[#A0A0AB] mb-4">
+                Isi data resmi FIFA World Cup 2026: 48 tim di 12 grup (A-L) dengan 72 pertandingan fase grup.
+              </p>
+              <Button
+                data-testid="seed-button"
+                onClick={handleSeed}
+                disabled={seeding}
+                className="bg-[#39FF14] text-black font-bold uppercase tracking-tight rounded-sm px-6 py-3 hover:bg-[#32E612] transition-colors flex items-center space-x-2 disabled:opacity-50"
+              >
+                {seeding ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>Memproses...</span>
+                  </>
+                ) : (
+                  <>
+                    <Database className="w-5 h-5" />
+                    <span>Seed Data</span>
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
-          <div className="flex-1">
-            <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white font-['Barlow_Condensed'] mb-2">
-              Seed Data Piala Dunia 2026
-            </h2>
-            <p className="text-sm text-[#A0A0AB] mb-4">
-              Klik tombol di bawah untuk mengisi otomatis 32 tim di 8 grup (Grup A-H) dengan total 48 pertandingan fase grup. Cocok untuk memulai dengan cepat.
-            </p>
-            <Button
-              data-testid="seed-button"
-              onClick={handleSeed}
-              disabled={seeding}
-              className="bg-[#39FF14] text-black font-bold uppercase tracking-tight rounded-sm px-6 py-3 hover:bg-[#32E612] transition-colors flex items-center space-x-2 disabled:opacity-50"
-            >
-              {seeding ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>Memproses...</span>
-                </>
-              ) : (
-                <>
-                  <Database className="w-5 h-5" />
-                  <span>Seed Data Sekarang</span>
-                </>
-              )}
-            </Button>
+        </div>
+
+        <div className="bg-gradient-to-br from-[#12121A] to-[#1C1C26] border border-[#39FF14]/30 rounded-sm p-6 sm:p-8">
+          <div className="flex items-start space-x-4">
+            <div className="bg-[#39FF14]/10 p-3 rounded-sm flex-shrink-0">
+              <Zap className="w-6 h-6 text-[#39FF14]" />
+            </div>
+            <div className="flex-1">
+              <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-white font-['Barlow_Condensed'] mb-2">
+                Generate Knockout
+              </h2>
+              <p className="text-sm text-[#A0A0AB] mb-4">
+                Setelah semua fase grup selesai, buat otomatis Round of 32 dari top 2 setiap grup + 8 peringkat 3 terbaik.
+              </p>
+              <Button
+                data-testid="generate-knockout-button"
+                onClick={handleGenerateKnockout}
+                disabled={generating}
+                className="bg-transparent border-2 border-[#39FF14] text-[#39FF14] font-bold uppercase tracking-tight rounded-sm px-6 py-3 hover:bg-[#39FF14] hover:text-black transition-colors flex items-center space-x-2 disabled:opacity-50"
+              >
+                {generating ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>Memproses...</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-5 h-5" />
+                    <span>Generate R32</span>
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
       </div>

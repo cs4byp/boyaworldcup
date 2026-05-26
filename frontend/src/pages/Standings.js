@@ -41,7 +41,7 @@ export const Standings = () => {
   };
 
   const groupedStandings = groupByGroup(standings);
-  const groups = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  const groups = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
 
   return (
     <div className="min-h-screen bg-[#0A0A0A]">

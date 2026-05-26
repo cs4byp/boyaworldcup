@@ -23,3 +23,34 @@
   border-color: rgba(255, 255, 255, 0.3);
   transform: translateY(-2px);
 }
+
+/* Bracket connecting lines */
+.bracket-match-wrapper {
+  position: relative;
+}
+
+.bracket-connector {
+  position: absolute;
+  right: -32px;
+  top: 50%;
+  width: 32px;
+  height: 2px;
+  background: linear-gradient(to right, rgba(57, 255, 20, 0.4), rgba(57, 255, 20, 0.1));
+  transform: translateY(-50%);
+}
+
+.bracket-connector::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background: #39FF14;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+}
+
+.bracket-container {
+  padding: 1rem 2rem;
+}

@@ -1,50 +1,70 @@
 // Mapping nama tim Indonesia ke ISO country code untuk flagcdn.com
+// 48 tim FIFA World Cup 2026
 export const TEAM_FLAGS = {
   // Grup A
-  'Indonesia': 'id',
-  'Brazil': 'br',
-  'Belgia': 'be',
-  'Maroko': 'ma',
-  // Grup B
-  'Argentina': 'ar',
   'Meksiko': 'mx',
-  'Polandia': 'pl',
-  'Arab Saudi': 'sa',
+  'Afrika Selatan': 'za',
+  'Korea Selatan': 'kr',
+  'Ceko': 'cz',
+  // Grup B
+  'Kanada': 'ca',
+  'Bosnia': 'ba',
+  'Qatar': 'qa',
+  'Swiss': 'ch',
   // Grup C
-  'Prancis': 'fr',
-  'Denmark': 'dk',
-  'Tunisia': 'tn',
-  'Australia': 'au',
+  'Brazil': 'br',
+  'Maroko': 'ma',
+  'Haiti': 'ht',
+  'Skotlandia': 'gb-sct',
   // Grup D
-  'Inggris': 'gb-eng',
-  'Iran': 'ir',
   'Amerika Serikat': 'us',
-  'Wales': 'gb-wls',
+  'Paraguay': 'py',
+  'Australia': 'au',
+  'Bolivia': 'bo',
   // Grup E
-  'Spanyol': 'es',
   'Jerman': 'de',
-  'Jepang': 'jp',
-  'Kosta Rika': 'cr',
+  'Curaçao': 'cw',
+  'Pantai Gading': 'ci',
+  'Ekuador': 'ec',
   // Grup F
   'Belanda': 'nl',
-  'Senegal': 'sn',
-  'Ekuador': 'ec',
-  'Qatar': 'qa',
+  'Jepang': 'jp',
+  'Ukraina': 'ua',
+  'Tunisia': 'tn',
   // Grup G
-  'Portugal': 'pt',
-  'Korea Selatan': 'kr',
-  'Uruguay': 'uy',
-  'Ghana': 'gh',
+  'Belgia': 'be',
+  'Mesir': 'eg',
+  'Iran': 'ir',
+  'Selandia Baru': 'nz',
   // Grup H
-  'Kroasia': 'hr',
+  'Spanyol': 'es',
+  'Tanjung Verde': 'cv',
+  'Arab Saudi': 'sa',
+  'Uruguay': 'uy',
+  // Grup I
+  'Prancis': 'fr',
+  'Senegal': 'sn',
+  'DR Kongo': 'cd',
+  'Norwegia': 'no',
+  // Grup J
+  'Argentina': 'ar',
+  'Aljazair': 'dz',
+  'Austria': 'at',
+  'Yordania': 'jo',
+  // Grup K
+  'Portugal': 'pt',
   'Italia': 'it',
-  'Kanada': 'ca',
-  'Kamerun': 'cm',
+  'Uzbekistan': 'uz',
+  'Kolombia': 'co',
+  // Grup L
+  'Inggris': 'gb-eng',
+  'Kroasia': 'hr',
+  'Ghana': 'gh',
+  'Panama': 'pa',
   // Common aliases
-  'Inggris Raya': 'gb',
-  'USA': 'us',
-  'Korea': 'kr',
-  'Jerman Barat': 'de',
+  'Indonesia': 'id',
+  'Polandia': 'pl',
+  'Denmark': 'dk',
 };
 
 export const getFlagUrl = (teamName, size = 40) => {
