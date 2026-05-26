@@ -20,7 +20,7 @@ export const TEAM_FLAGS = {
   'Amerika Serikat': 'us',
   'Paraguay': 'py',
   'Australia': 'au',
-  'Bolivia': 'bo',
+  'Türkiye': 'tr',
   // Grup E
   'Jerman': 'de',
   'Curaçao': 'cw',
@@ -29,7 +29,7 @@ export const TEAM_FLAGS = {
   // Grup F
   'Belanda': 'nl',
   'Jepang': 'jp',
-  'Ukraina': 'ua',
+  'Swedia': 'se',
   'Tunisia': 'tn',
   // Grup G
   'Belgia': 'be',
@@ -44,7 +44,7 @@ export const TEAM_FLAGS = {
   // Grup I
   'Prancis': 'fr',
   'Senegal': 'sn',
-  'DR Kongo': 'cd',
+  'Irak': 'iq',
   'Norwegia': 'no',
   // Grup J
   'Argentina': 'ar',
@@ -53,7 +53,7 @@ export const TEAM_FLAGS = {
   'Yordania': 'jo',
   // Grup K
   'Portugal': 'pt',
-  'Italia': 'it',
+  'DR Kongo': 'cd',
   'Uzbekistan': 'uz',
   'Kolombia': 'co',
   // Grup L
@@ -63,8 +63,12 @@ export const TEAM_FLAGS = {
   'Panama': 'pa',
   // Common aliases
   'Indonesia': 'id',
+  'Italia': 'it',
   'Polandia': 'pl',
   'Denmark': 'dk',
+  'Bolivia': 'bo',
+  'Ukraina': 'ua',
+  'Bosnia': 'ba',
 };
 
 export const getFlagUrl = (teamName, size = 40) => {
