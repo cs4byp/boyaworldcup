@@ -1,42 +1,35 @@
 # PokerBOYA World Cup 2026 Tracker
 
 ## Architecture
-- Frontend: React (Public + Admin)
-- Backend: FastAPI + MongoDB
-- Auth: JWT httpOnly cookies
+- Frontend: React (Public + Admin) | Backend: FastAPI + MongoDB | Auth: JWT httpOnly
 
-## Core Features (current state as of 2026-02-26)
-- Public pages: Fixtures, Results, Standings, Knockout (no admin link)
-- Admin at `/admin` (auto-login screen if not authenticated)
-- Single fixture model with `match_type` field
-- **Official FIFA WC 2026 data**: 48 teams × 12 groups (A-L) × 72 group fixtures
-- **Coming Soon** empty states on Results & Knockout
-- **Seed Data** button: 1-click load real WC2026 official draw
-- **Generate Knockout** button: auto-create Round of 32 from top 2 each group + 8 best 3rd places (validates all 72 group matches finished first)
-- **Auto-magic** on result input: fixture → results, recalculates group standings, propagates to knockout
-- **Team flags** via flagcdn.com for all 48 country codes
-- **Bracket connecting lines** (CSS) between knockout rounds
-- **Mobile responsive**: drawer sidebar, adaptive layouts
+## Core Features (final state)
+- Public pages: Fixtures, Results (Coming Soon), Standings (12 grup), Knockout (Coming Soon)
+- Admin at `/admin` (auto-login if not authenticated)
+- **Real FIFA WC 2026 data**: 48 teams × 12 groups (A-L) × 72 group fixtures, June 11-July 19 2026
+- **WIB times** in seed (23:00, 02:00, 05:00, 08:00) + "WIB" suffix in display
+- **3 Admin actions** (Dashboard):
+  - Seed Data: load real WC2026 data
+  - Generate R32: top 2 each group + 8 best 3rd places
+  - Next Round: auto-progress R32→R16→QF→SF→Final (+ auto Perebutan Juara 3)
+- **Auto-magic** on score input: fixture→results, group standings recalc, knockout propagation
+- **Team flags** via flagcdn.com (48 ISO codes)
+- **Bracket connecting lines** between knockout rounds with green glow
+- **Mobile responsive**: drawer sidebar, adaptive grids
+- **Suppressed 401**: AuthContext skips /auth/me on non-admin routes
 
 ## Match Types
-- Group: Grup A through Grup L (12 groups)
+- Group: Grup A through Grup L (12)
 - Knockout: 32 Besar, 16 Besar, Perempat Final, Semi Final, Perebutan Juara 3, Final
 
 ## Test Results
-- Iteration 3: Backend 18/18 PASS, Frontend 100% e2e PASS
-- Verified: seed → score all 72 → generate R32 → 16 R32 matches with 32 unique qualified teams
-
-## URLs
-- Public: `/`, `/results`, `/standings`, `/knockout`
-- Admin: `/admin`, `/admin/matches`
+- Iteration 4: Backend 14/14 PASS, Frontend 100% PASS (next-round endpoint full progression chain verified)
 
 ## Admin Credentials
-- Email: admin@worldcup.com
-- Password: worldcup2026admin
+- admin@worldcup.com / worldcup2026admin
 
 ## Backlog (P1)
-- Add unique constraint on (match_type, home_team, away_team) to avoid duplicates
-- Auto-generate 16 Besar from R32 winners, then QF, SF, Final
-- Match prediction/voting feature
-- Suppress harmless /api/auth/me 401 on public pages
-- Add length guards in generate-knockout pairing (currently assumes 12 winners exactly)
+- Generate-next-round seeded bracket pairing (vs current insertion order)
+- Knockout draw → 400 instead of silent home-team win (consider validation)
+- Refresh token endpoint (currently issued but unused)
+- Set cookies secure=True for HTTPS production

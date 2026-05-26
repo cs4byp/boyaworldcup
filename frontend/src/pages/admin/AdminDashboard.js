@@ -223,6 +223,10 @@ export const AdminDashboard = () => {
             <span className="text-[#39FF14] font-bold flex-shrink-0">5.</span>
             <span>Setelah semua fase grup selesai, klik <span className="font-bold text-white">Generate R32</span> untuk buat otomatis Round of 32 dari top 2 setiap grup + 8 peringkat 3 terbaik</span>
           </li>
+          <li className="flex space-x-3">
+            <span className="text-[#39FF14] font-bold flex-shrink-0">6.</span>
+            <span>Klik <span className="font-bold text-white">Next Round</span> untuk lanjut progression: R32 → 16 Besar → Perempat Final → Semi Final → Final (Perebutan Juara 3 otomatis dibuat dari yang kalah SF)</span>
+          </li>
         </ul>
       </div>
     </div>
