@@ -35,6 +35,11 @@
 - Set cookies secure=True for HTTPS production
 
 ## Changelog
+- 2026-06-09: **Logo public** → klik buka https://pokerboya.shop/boya di tab baru (target=_blank)
+- 2026-06-09: **Standings bug fix** — semua tim dalam grup tetap muncul (0 stat) saat hanya sebagian match yang sudah diinput skornya, sesuai konsep livescore
+- 2026-06-09: **Reset/Batalkan Skor** endpoint baru `POST /api/results/{id}/reset` + tombol merah di admin score modal untuk match yang sudah finished (revert ke status scheduled + recalc standings)
+- 2026-06-09: **Edit skor** — judul modal otomatis berubah dari "Input Skor" → "Edit Skor" untuk match yang sudah finished
+- 2026-06-04: CORS multi-origin + cookie `secure=True` (fix admin login lintas-domain di production)
 - 2026-05-26: Removed "Made with Emergent" badge from public/index.html (preview only — re-deploy required for prod)
 - 2026-05-26: Verified real WC2026 schedule seed → 72 group fixtures, 12 groups, 48 teams, WIB-correct kickoff times (opening 12 Jun 02:00 WIB)
 
