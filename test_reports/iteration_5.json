@@ -1,0 +1,33 @@
+{
+  "summary": "Iteration 5 — 3 user-reported fixes verified end-to-end. Backend pytest 19/19 PASS (added 5 new tests: standings 48-team seed, 4-team preservation after 1 match, reset 401/404/happy path). Frontend Playwright 100% PASS for: (1) Logo link on public pages → <a data-testid=logo-link href=https://pokerboya.shop/boya target=_blank rel=noopener noreferrer>, opens in new tab; (2) Score modal — scheduled state shows title 'Input Skor' with only Simpan+Batal (no reset btn); after save the table button reads 'Edit Skor' and reopening shows title 'Edit Skor' + red 'Batalkan Skor (Kembali ke Belum Dimulai)' [data-testid=score-reset-button]; clicking it (with confirm) calls POST /api/results/{id}/reset, the table status badge flips back to 'Jadwal' and button reverts to 'Input Skor', sonner toast 'Skor dibatalkan. Pertandingan kembali ke status Belum Dimulai.' appears. Standings preservation verified via API (all 4 Grup A teams remain after 1 match, 2 with played=1 and 2 with played=0) and via reset (all 4 Grup B teams back to 0 after reset). Also fixed 1 stale iteration-4 test assumption (WIB_TIMES set was too strict — real WC schedule uses varied times).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py recalculate_group_standings (~L128) now correctly preserves all 4 teams in a group by unioning teams from both existing standings and fixtures — robust against partial seeds.",
+    "server.py POST /results/{id}/reset (~L324) uses $set with None for scores + recalculates standings — clean.",
+    "AdminMatches.js handleResetScore uses window.confirm — UX-wise consider replacing with an in-app shadcn AlertDialog later for consistency with the rest of the app's dark theme.",
+    "Header.js logo <a> correctly uses rel=noopener noreferrer (prevents window.opener attack). target=_blank verified.",
+    "Carried over from iter4 (still valid): cookies secure=false, no /api/auth/refresh endpoint though refresh_token cookie is issued."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/iteration_5.json",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "success_rate": {"backend": "100% (19/19 pytest)", "frontend": "100% on all 3 reported flows"},
+  "test_credentials": "admin@worldcup.com / worldcup2026admin (verified working, httpOnly cookies set on login)",
+  "seed_data_creation": "Backend tests re-seed at start of TestStandingsPreservation + TestResetEndpoint. Frontend test also clicked Seed Data button before exercising score modal — DB now in fresh clean seed state (72 scheduled fixtures, 48 zeroed standings, no knockout matches).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All 3 iteration-5 user issues are RESOLVED and verified by both pytest and Playwright. data-testids in place: logo-link, score-reset-button, match-score-{id}, score-home-input, score-away-input, score-submit-button. Note: hard page.goto('/admin/matches') resets React auth state (cookies are httpOnly but seem to need same-document navigation); always login at /admin then click sidebar PERTANDINGAN link for client-side route.",
+  "rca of the issue": "Original bug 1 (logo redirect): missing — fixed by replacing Link with <a href target=_blank rel=noopener>. Original bug 2 (teams disappearing from standings): recalculate_group_standings used to populate dict only from finished matches; fix unions teams from db.standings + db.fixtures of that group so unplayed teams persist with 0 stats. Original bug 3 (no Edit/Reset support): added handleResetScore + conditional 'Edit Skor' title and red Batalkan button gated on scoreModal.status === 'finished', plus new POST /results/{id}/reset endpoint that nulls scores and recalculates standings. All three independently verified."
+}

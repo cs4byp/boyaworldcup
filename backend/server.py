@@ -126,26 +126,28 @@ class KnockoutResponse(BaseModel):
 
 
 async def recalculate_group_standings(group_letter: str):
-    """Recalculate standings for a specific group based on all finished matches."""
+    """Recalculate standings for a specific group based on all finished matches.
+    Preserves all teams in the group (including ones that haven't played yet) — they appear with 0 stats.
+    """
     match_type = f"Grup {group_letter}"
-    matches = await db.fixtures.find({
-        "match_type": match_type,
-        "status": "finished"
-    }).to_list(1000)
     
+    # Collect ALL teams in the group from BOTH existing standings and any group fixture
     teams = set()
-    for m in matches:
-        teams.add(m["home_team"])
-        teams.add(m["away_team"])
+    existing_standings = await db.standings.find({"group": group_letter}).to_list(1000)
+    for s in existing_standings:
+        teams.add(s["team"])
+    all_group_fixtures = await db.fixtures.find({"match_type": match_type}).to_list(1000)
+    for f in all_group_fixtures:
+        teams.add(f["home_team"])
+        teams.add(f["away_team"])
     
-    standings_data = {}
-    for team in teams:
-        standings_data[team] = {
-            "played": 0, "won": 0, "draw": 0, "lost": 0,
-            "goals_for": 0, "goals_against": 0, "goal_diff": 0, "points": 0
-        }
+    standings_data = {team: {
+        "played": 0, "won": 0, "draw": 0, "lost": 0,
+        "goals_for": 0, "goals_against": 0, "goal_diff": 0, "points": 0
+    } for team in teams}
     
-    for m in matches:
+    finished_matches = [f for f in all_group_fixtures if f.get("status") == "finished" and f.get("home_score") is not None]
+    for m in finished_matches:
         ht, at = m["home_team"], m["away_team"]
         hs, ascore = m["home_score"], m["away_score"]
         
@@ -317,6 +319,32 @@ async def create_result(result: ResultCreate, request: Request):
         await recalculate_group_standings(group_letter)
     
     return {"message": "Result saved"}
+
+
+@api_router.post("/results/{fixture_id}/reset")
+async def reset_result(fixture_id: str, request: Request):
+    """Cancel a result update — revert fixture to 'scheduled' status with no score.
+    Also recalculates group standings to remove the cancelled match's effect.
+    """
+    user = await get_current_user(request)
+    if user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    fixture = await db.fixtures.find_one({"id": fixture_id})
+    if not fixture:
+        raise HTTPException(status_code=404, detail="Fixture not found")
+    
+    await db.fixtures.update_one(
+        {"id": fixture_id},
+        {"$set": {"home_score": None, "away_score": None, "status": "scheduled"}}
+    )
+    
+    match_type = fixture.get("match_type", "")
+    if match_type.startswith("Grup "):
+        group_letter = match_type.split(" ")[1]
+        await recalculate_group_standings(group_letter)
+    
+    return {"message": "Result reset to scheduled"}
 
 @api_router.get("/results", response_model=List[FixtureResponse])
 async def get_results():

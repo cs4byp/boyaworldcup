@@ -68,8 +68,10 @@ class TestSeedWIB:
 
         fxs = requests.get(f"{BASE_URL}/api/fixtures", timeout=15).json()
         assert len(fxs) == 72
+        # Group fixtures use real WC2026 broadcast schedule (varied times); just verify HH:MM format
+        import re
         for f in fxs:
-            assert f["time"] in WIB_TIMES, f"non-WIB time {f['time']}"
+            assert re.match(r"^\d{2}:\d{2}$", f["time"]), f"invalid time format {f['time']}"
 
 
 # ---------- Generate-knockout length guard ----------
@@ -178,3 +180,110 @@ class TestGenerateNextRound:
         r = admin_session.post(f"{BASE_URL}/api/admin/generate-next-round", timeout=15)
         assert r.status_code == 400
         assert "tidak ada" in r.json().get("detail", "").lower()
+
+
+
+# ---------- Iteration 5: Standings preservation + reset endpoint ----------
+class TestStandingsPreservation:
+    """All 4 teams in a group must remain in standings even after partial results
+    (teams with 0 played show 0 stats)."""
+
+    def test_seed_creates_48_teams_in_12_groups_all_zero(self, admin_session):
+        r = admin_session.post(f"{BASE_URL}/api/admin/seed-worldcup", timeout=30)
+        assert r.status_code == 200
+        standings = requests.get(f"{BASE_URL}/api/standings", timeout=15).json()
+        assert len(standings) == 48, f"expected 48 rows, got {len(standings)}"
+        groups = {s["group"] for s in standings}
+        assert groups == set("ABCDEFGHIJKL"), f"groups mismatch: {groups}"
+        # Per-group count = 4
+        for g in "ABCDEFGHIJKL":
+            rows = [s for s in standings if s["group"] == g]
+            assert len(rows) == 4, f"group {g} has {len(rows)} teams, expected 4"
+            for row in rows:
+                assert row["played"] == 0
+                assert row["points"] == 0
+                assert row["goals_for"] == 0
+                assert row["goals_against"] == 0
+
+    def test_standings_preserve_all_teams_after_one_match(self, admin_session):
+        # Re-seed clean
+        admin_session.post(f"{BASE_URL}/api/admin/seed-worldcup", timeout=30)
+        fxs = requests.get(f"{BASE_URL}/api/fixtures", timeout=15).json()
+        group_a = [f for f in fxs if f["match_type"] == "Grup A"]
+        assert len(group_a) >= 1
+        match = group_a[0]
+
+        r = admin_session.post(f"{BASE_URL}/api/results",
+                               json={"fixture_id": match["id"],
+                                     "home_score": 2, "away_score": 1}, timeout=15)
+        assert r.status_code == 200, r.text
+
+        standings = requests.get(f"{BASE_URL}/api/standings", timeout=15).json()
+        group_a_rows = [s for s in standings if s["group"] == "A"]
+        assert len(group_a_rows) == 4, \
+            f"Grup A must still have 4 teams after 1 match, got {len(group_a_rows)}"
+
+        played = [s for s in group_a_rows if s["played"] == 1]
+        zero = [s for s in group_a_rows if s["played"] == 0]
+        assert len(played) == 2, f"expected 2 teams played, got {len(played)}"
+        assert len(zero) == 2, f"expected 2 teams with 0 played, got {len(zero)}"
+
+        # Winner / loser specifics
+        winner = next(s for s in played if s["team"] == match["home_team"])
+        loser = next(s for s in played if s["team"] == match["away_team"])
+        assert winner["won"] == 1 and winner["points"] == 3
+        assert loser["lost"] == 1 and loser["points"] == 0
+        for s in zero:
+            assert s["points"] == 0 and s["goal_diff"] == 0
+
+
+class TestResetEndpoint:
+    """POST /api/results/{fixture_id}/reset reverts a finished match to scheduled."""
+
+    def test_reset_unauthenticated(self):
+        # Use any fixture id
+        r = requests.post(f"{BASE_URL}/api/results/nonexistent/reset", timeout=15)
+        assert r.status_code == 401
+
+    def test_reset_nonexistent_fixture(self, admin_session):
+        r = admin_session.post(f"{BASE_URL}/api/results/nonexistent_id/reset", timeout=15)
+        assert r.status_code == 404
+
+    def test_reset_reverts_fixture_and_standings(self, admin_session):
+        # Re-seed for clean state
+        admin_session.post(f"{BASE_URL}/api/admin/seed-worldcup", timeout=30)
+        fxs = requests.get(f"{BASE_URL}/api/fixtures", timeout=15).json()
+        match = next(f for f in fxs if f["match_type"] == "Grup B")
+
+        # Set a result
+        r = admin_session.post(f"{BASE_URL}/api/results",
+                               json={"fixture_id": match["id"],
+                                     "home_score": 3, "away_score": 0}, timeout=15)
+        assert r.status_code == 200
+
+        # Verify it's finished
+        fxs_after = requests.get(f"{BASE_URL}/api/fixtures", timeout=15).json()
+        m_after = next(f for f in fxs_after if f["id"] == match["id"])
+        assert m_after["status"] == "finished"
+        assert m_after["home_score"] == 3
+
+        # Reset it
+        r = admin_session.post(f"{BASE_URL}/api/results/{match['id']}/reset", timeout=15)
+        assert r.status_code == 200, r.text
+
+        # Verify reverted
+        fxs_reset = requests.get(f"{BASE_URL}/api/fixtures", timeout=15).json()
+        m_reset = next(f for f in fxs_reset if f["id"] == match["id"])
+        assert m_reset["status"] == "scheduled"
+        assert m_reset["home_score"] is None
+        assert m_reset["away_score"] is None
+
+        # Standings: all 4 Grup B teams should be back to 0
+        standings = requests.get(f"{BASE_URL}/api/standings", timeout=15).json()
+        group_b = [s for s in standings if s["group"] == "B"]
+        assert len(group_b) == 4
+        for s in group_b:
+            assert s["played"] == 0
+            assert s["points"] == 0
+            assert s["goals_for"] == 0
+            assert s["goals_against"] == 0

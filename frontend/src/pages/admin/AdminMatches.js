@@ -114,6 +114,18 @@ export const AdminMatches = () => {
     }
   };
 
+  const handleResetScore = async () => {
+    if (!window.confirm('Yakin batalkan skor ini? Pertandingan kembali ke status "Belum Dimulai" dan klasemen grup akan diperbarui.')) return;
+    try {
+      await axios.post(`${API}/results/${scoreModal.id}/reset`, {}, { withCredentials: true });
+      toast.success('Skor dibatalkan. Pertandingan kembali ke status Belum Dimulai.');
+      setScoreModal(null);
+      fetchFixtures();
+    } catch (error) {
+      toast.error('Gagal membatalkan skor');
+    }
+  };
+
   const resetForm = () => {
     setFormData(emptyForm);
     setEditingId(null);
@@ -327,7 +339,9 @@ export const AdminMatches = () => {
       {scoreModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setScoreModal(null)}>
           <div className="bg-[#12121A] border border-white/10 rounded-sm p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-xl font-bold uppercase text-white font-['Barlow_Condensed'] mb-2">Input Skor</h3>
+            <h3 className="text-xl font-bold uppercase text-white font-['Barlow_Condensed'] mb-2">
+              {scoreModal.status === 'finished' ? 'Edit Skor' : 'Input Skor'}
+            </h3>
             <p className="text-xs text-[#39FF14] mb-1">{scoreModal.match_type}</p>
             <p className="text-sm text-[#A0A0AB] mb-6">{scoreModal.home_team} vs {scoreModal.away_team}</p>
 
@@ -356,20 +370,31 @@ export const AdminMatches = () => {
               </div>
             </div>
 
-            <div className="flex space-x-3">
-              <Button
-                data-testid="score-submit-button"
-                onClick={handleScoreSubmit}
-                className="flex-1 bg-[#39FF14] text-black font-bold uppercase tracking-tight rounded-sm py-3 hover:bg-[#32E612]"
-              >
-                Simpan Skor
-              </Button>
-              <Button
-                onClick={() => setScoreModal(null)}
-                className="bg-transparent border border-white/20 text-white font-bold uppercase tracking-tight rounded-sm px-6 py-3 hover:bg-white/10"
-              >
-                Batal
-              </Button>
+            <div className="flex flex-col space-y-3">
+              <div className="flex space-x-3">
+                <Button
+                  data-testid="score-submit-button"
+                  onClick={handleScoreSubmit}
+                  className="flex-1 bg-[#39FF14] text-black font-bold uppercase tracking-tight rounded-sm py-3 hover:bg-[#32E612]"
+                >
+                  {scoreModal.status === 'finished' ? 'Simpan Perubahan' : 'Simpan Skor'}
+                </Button>
+                <Button
+                  onClick={() => setScoreModal(null)}
+                  className="bg-transparent border border-white/20 text-white font-bold uppercase tracking-tight rounded-sm px-6 py-3 hover:bg-white/10"
+                >
+                  Batal
+                </Button>
+              </div>
+              {scoreModal.status === 'finished' && (
+                <Button
+                  data-testid="score-reset-button"
+                  onClick={handleResetScore}
+                  className="w-full bg-[#FF3B30]/15 border border-[#FF3B30]/40 text-[#FF3B30] font-bold uppercase tracking-tight rounded-sm py-3 hover:bg-[#FF3B30]/25"
+                >
+                  Batalkan Skor (Kembali ke Belum Dimulai)
+                </Button>
+              )}
             </div>
           </div>
         </div>
