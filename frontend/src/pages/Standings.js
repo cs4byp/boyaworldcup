@@ -4,8 +4,7 @@ import { Header } from '../components/Header';
 import { TeamFlag } from '../components/TeamFlag';
 import { Award } from 'lucide-react';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import { API } from '../lib/apiBase';
 
 export const Standings = () => {
   const [standings, setStandings] = useState([]);

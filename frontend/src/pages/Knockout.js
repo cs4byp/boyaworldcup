@@ -4,8 +4,7 @@ import { Header } from '../components/Header';
 import { TeamFlag } from '../components/TeamFlag';
 import { Target, Clock } from 'lucide-react';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import { API } from '../lib/apiBase';
 
 const ROUND_ORDER = ['32 Besar', '16 Besar', 'Perempat Final', 'Semi Final', 'Perebutan Juara 3', 'Final'];
 

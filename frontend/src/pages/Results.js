@@ -4,8 +4,7 @@ import { Header } from '../components/Header';
 import { TeamFlag } from '../components/TeamFlag';
 import { Trophy, Clock } from 'lucide-react';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import { API } from '../lib/apiBase';
 
 export const Results = () => {
   const [results, setResults] = useState([]);

@@ -1,10 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { API } from '../lib/apiBase';
 
 const AuthContext = createContext(null);
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
 
 export function formatApiErrorDetail(detail) {
   if (detail == null) return 'Terjadi kesalahan. Silakan coba lagi.';
